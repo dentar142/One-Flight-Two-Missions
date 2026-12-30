@@ -1,6 +1,6 @@
 # Evidence and reproducibility
 
-The accompanying records support checks of reported statistics, example forecasts and a serialized measurement record. The [artifact archive](../artifacts/README.md) contains the training arrays and fitted models. Regeneration of all paper results from raw simulated inputs still requires the steps listed below. The [model notes](MODEL_NOTES.md) describe the prediction interface and the two sampling protocols.
+The accompanying records support checks of reported statistics, example forecasts and a serialized measurement record. The [artifact archive](../artifacts/README.md) contains the training arrays and fitted models. The [model notes](MODEL_NOTES.md) describe the prediction interface and the two sampling protocols.
 
 ## Files available for review
 
@@ -36,13 +36,23 @@ The five spatial conditions, in order, retain the original residual field, chang
 
 - **Pairing.** Average the five repetitions within each scenario. For each split, give scenarios equal weight and draw 10,000 paired bootstrap samples of scenarios. The 2.5th and 97.5th percentiles bound the reported 95% interval. The 40,320 scored slots per condition across 960 paired second trips are the descriptive denominator. The independent sampling unit is the scenario.
 - **Trip 2 exposure.** With Trip 1 held fixed, the handoff yields 455 fewer weak slots than the no-handoff condition. Exposure falls by 2.45 and 2.21 percentage points in a separate comparison against a policy that retains its own map and uses default branches on both trips. This comparison changes both the policy and the measurement history.
-- **Forecast error.** An earlier Trip 2 calculation interchanged the repetition and fork axes, both of length five. For each condition, keep the same scenario, repetition and fork when selecting the probability for the recorded action. Average the five squared errors against the corresponding outcomes. Handoff minus no handoff is +0.00565 on confirmation and −0.00095 on replication. Both 95% intervals include zero. The online array supplies trip-level scores, so this fork-level check is specific to Trip 2.
+- **Forecast error.** An earlier Trip 2 calculation interchanged the repetition and fork axes, both of length five. For each condition, keep the same scenario, repetition and fork when selecting the probability for the recorded action. Average the five squared errors against the corresponding outcomes. Handoff minus no handoff is +0.00565 on confirmation and −0.00095 on replication. Both 95% intervals include zero. The archived first-trip table supplies scores per trip. The [forecast check](../repro/forecast/README.md) independently reconstructs the underlying probabilities using frozen weights.
 
-## Materials needed for full regeneration
+## What the reproduction uses
 
-The release includes all 160 frozen training arrays, all 60 checkpoint pairs, a standalone training entry point and the radio field generator. The original source listings retain legacy imports for inspection. The portable entry points are documented in [training](../training/README.md) and [simulation](../simulator/README.md).
+The [main script](../reproduce.py) regenerates synthetic radio observations with the [simulator](../simulator/README.md). All tests keep the recorded observation sequence and the estimates of the fitted spatial experts. The model definitions and tables provide these additional checks.
 
-Independent end-to-end reproduction still requires a verified feature construction and spatial expert pipeline between the simulator and the predictor, integration of the test-specific evaluation drivers with the archived corrections, a matched software environment and an independent training and simulation run. Machine-specific configuration and historical internal logs are excluded. The portable generator and trainer have not been run as part of packaging.
+| Step | What is recomputed | What remains fixed |
+| --- | --- | --- |
+| [Training inputs](../repro/features/README.md) | Five arrays per field, 512,000 queries, 153,600 spatial labels | Expert means and validation errors on the original cells |
+| [Held-out fields](../repro/fields/README.md) | 192 radio scenes and the reference measurements on both visits | Simulation seeds and recorded indices |
+| [Predictions](../repro/observations/README.md) | 33,600 model input rows | First-trip indices and retained spatial estimates |
+| [Brier scores](../repro/forecast/README.md) | 2,880 first-trip and 1,920 second-trip mean squared errors | Five trained predictors per configuration |
+| [Map inputs](../repro/spatial/README.md) | 191 of 269 columns for 33,600 cells | 78 columns of expert estimates and validation errors |
+| [Map output](../repro/calibration/README.md) | 201,600 updated powers | Five trained models |
+| [Power errors](../repro/map/README.md) | 19,200 mean absolute and root-mean-square errors | Original grid masks, prior and verified reference powers |
+
+The statistical tests use the saved branch indices. No new routing decisions are inferred in these checks. The [trainer](../training/README.md) fits the predictor separately. The three measured outcomes do not establish performance on a live radio link.
 
 ## Additional default comparison
 

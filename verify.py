@@ -57,7 +57,9 @@ def main():
         print(f'{split}: {no_update-reuse} fewer slots with map reuse. Separate two-trip default contrast {diff:.2f} pp.')
     require(reductions==[152,303], 'Incorrect split totals')
     print('Verified 455 fewer weak slots out of 40,320 scored slots per condition.')
-    print('PASS: archived result checks only. No training, new simulation or hardware test.')
+    for tool in ("paired/check.py", "map/check_map.py"):
+        subprocess.run([sys.executable, "-B", str(saved / tool)], check=True)
+    print('PASS: archive statistics, individual weak slots and spatial errors.')
 
 if __name__ == '__main__':
     main()

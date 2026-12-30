@@ -85,7 +85,7 @@ def main():
     if any(counts):
         print("Incomplete or inconsistent archive.")
         return 1
-    print("The checked artifacts match their digests. The simulator and training run remain untested.")
+    print("The checked artifacts match their digests. This command checks file integrity only.")
     return 0
 
 

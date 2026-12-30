@@ -28,7 +28,6 @@ Each score uses the forecast and outcome for that condition's recorded path. Bot
 
 **C. Spatial reconstruction.** A separate assessment measures received-power error on 35 cells per trial outside the first route set. Across five propagation settings, calibration reduced mean absolute error by 0.524 and 0.520 dB. Under a redrawn residual field the mean absolute error increased on both splits.
 
-## Scope
+## Additional checks
 
-This subdirectory supports statistical checks from archived outputs. The repository also provides [training data and model restoration](../artifacts/README.md), [training code](../training/README.md) and the [radio simulator](../simulator/README.md). The complete pipeline has not been independently rerun.
-
+Run [reproduce.py](../reproduce.py) at the repository root to regenerate the radio inputs, load the archived weights, recompute all model estimates used in Tables III–V and export a new CSV. The [evidence inventory](../docs/RELEASE_INVENTORY.md) lists the fixed inputs and checks.

@@ -12,3 +12,7 @@ f64c66638fd46069032c61fbc1b9a8a6743fb172180d014068d0d43525a91ab4  learn26.py
 ```
 
 The portable predictor retains the `dense`, `spatial` and `Outcome` definitions from `network.py`, the variance update `adjust` from `net26.py` and the training definitions in `net29.py`. The trainer retains the seed list in `seal.py`, the initializer from `learn26.py`, and the update loop from `fit29.py`. Historical identifiers remain intact to match the archive. The input feature digest is pinned in the trainer. Each new run records the digest of the archived fit plan for provenance.
+
+## Device selection
+
+The optional CPU path moves the same tensors and pseudorandom sampling calls to the CPU. The two report configurations can be run separately with the original five seeds. The default device and original models are unchanged.

@@ -2,20 +2,40 @@
 
 **A Radio Map Service for Assessing Link Risk Across Flights**
 
-The LAWN Replay Check package accompanies an IEEE AESS LAWN Track A report. It lets readers recompute the reported statistics from saved simulation outputs and rebuild the figures. The statistics and archive checks run offline on a CPU. Training data, fitted models and a radio simulator are included below.
+This repository accompanies the IEEE AESS low-altitude wireless networks competition report. Each inspection records received power at 30 locations. A later visit can reuse those readings when interference changes. The study uses simulated radio measurements.
 
-![Exposure, spatial error and forecast error in the two held-out sets](figures/results_three_panel.png)
+![Exposure, power error and forecast error in two evaluation sets](figures/results_three_panel.png)
 
-## Verify the results
+## Reproduce Tables III–V
 
-Download the repository ZIP, extract it, and open the top-level folder. Use Python 3.10 or later with NumPy 1.24 or later. If needed, install NumPy in your own environment using the supplied requirements.
+Start in a fresh checkout of this repository. The CPU workflow requires Python 3.11 or later, NumPy, SciPy and PyTorch. Allow at least 2 GB of working space in addition to the checkout and dependencies. The verified CPU environment used Python 3.14.4, NumPy 2.5.5, SciPy 1.18.1 and PyTorch 2.16.0+cpu. The first command installs the dependencies in your active environment. Use a virtual environment if you need one.
 
-```sh
-python3 -m pip install -r repro/requirements.txt
-python3 verify.py
-```
+~~~sh
+python3 -m pip install -r requirements.txt
+python3 -B reproduce.py --workers 3 --output recomputed.csv
+~~~
 
-A successful run prints `PASS`. The program verifies saved data, checks 20 statistical summaries including confidence intervals, and compares all 960 paired second trips to the separate default baseline. It also recomputes all 1,920 second-trip Brier scores from the forecast and outcome for the same repetition and fork. To export the estimates, run `python3 repro/check.py --csv > recomputed.csv`.
+The program verifies the archive, regenerates the radio fields for 160 training and 192 evaluation scenarios and rebuilds the numerical features. It runs the archived models on the reconstructed observations. It then computes the paired estimates and bootstrap intervals and compares all 20 rows with [the reference table](repro/results.csv). A successful run ends with `PASS`. Choose a new output name for each run. Omitting `--workers 3` uses one worker. All computations run offline once the checkout and dependencies are available.
+
+The comparison keeps the recorded indices and fitted spatial estimates fixed. The model weights are those used in the report. The scripts do not refit the spatial experts or make new branch decisions. [Evidence and inputs](docs/RELEASE_INVENTORY.md) lists the assumptions and numerical checks.
+
+### Faster checks
+
+- With NumPy alone, run `python3 -B verify.py` to check the saved observations, individual weak slots, map errors, summary rows and intervals.
+- Run `python3 -B reproduce.py --tables-only --output predictions.csv` to run the original models on saved features and recompute the tables without rebuilding the fields.
+- Run `python3 -B figure_source/build.py` to regenerate the plots from the reference data. See the [figure instructions](figure_source/README.md) for browser and font requirements.
+
+### Restore the training data or fit new weights
+
+~~~sh
+python3 -B restore.py --output archive
+python3 -B source/check_artifacts.py archive
+python3 -B training/train.py --archive archive --output runs/refit --device cpu --report-only
+~~~
+
+The last command is optional and much slower than inference. It fits the two report configurations with five seeds each. Fresh CPU fits can differ from the original CUDA weights. The table checks use the archived models, so new runs never overwrite the reference. See [training](training/README.md), [artifact formats](artifacts/README.md) and [radio field generation](simulator/README.md).
+
+## Results
 
 | Result | Confirmation | Replication | What changes |
 | --- | ---: | ---: | --- |
@@ -28,35 +48,13 @@ A successful run prints `PASS`. The program verifies saved data, checks 20 stati
 
 Exposure reductions are percentage points (pp). A positive Brier change means higher probability error. Test B accounts for 455 fewer weak slots across 40,320 scored slots per condition. The two-trip default comparison uses another reference. Its estimate is calculated directly from archived counts.
 
-## Reuse and reconstruction
+## Measurement record and applications
 
 ![Radio map calibration and conditional prediction](figures/architecture_nature_style.png)
 
-The 780-byte sample holds 30 cell IDs and six received powers per location. The derived map and network overhead are separate. Test B uses the first 30 positions of the first trip. Test C uses 30 evenly spaced positions and assesses power at cells outside the first candidate set. No dedicated survey was simulated.
+A measurement record holds 30 grid indices and six power readings per location. The 780 bytes exclude the derived map and transport overhead. Test B retains the first 30 locations of the first visit. Test C samples 30 positions across the full record. Its 35 test cells lie outside the original routes.
 
-- [Reported values and paired intervals](repro/results.csv)
-- [Model source snapshots, training file digests and archive check](source/README.md)
-- [Inputs, prediction head, loss and evaluation protocol](docs/MODEL_NOTES.md)
-- [Evidence inventory and remaining requirements for a full rerun](docs/RELEASE_INVENTORY.md)
+- [Model inputs, loss functions and sampling](docs/MODEL_NOTES.md)
+- [Inspection tasks, government guidance and communication standards](docs/APPLICATIONS.md)
 - [Data provenance and statistical conventions](repro/PROVENANCE.md)
-- [Figure sources and build instructions](figure_source/README.md)
-
-## Restore the released data and weights
-
-Download the complete repository. From the repository root, use Python 3.11 or newer for the restoration command.
-
-~~~sh
-python3 restore.py --output archive
-python3 source/check_artifacts.py archive
-~~~
-
-The first command validates the archive parts and checks all 160 feature files, 60 PyTorch state dictionaries and 60 training records against their original SHA-256 manifests. It uses a new directory and needs about 1 GB of free disk space beyond the checkout. Use the --models-only flag on the first command to restore only the model pairs. The second command expects all training arrays and focuses on the two report configurations, joint and gp.
-
-- [Training from the released features](training/README.md) requires a single visible CUDA GPU. There are 512,000 query examples and 153,600 spatial labels.
-- [Synthetic radio field generation](simulator/README.md) uses NumPy and SciPy. The release includes an archived numerical reference for one confirmation scenario.
-- [Training archive format and provenance](artifacts/README.md) describes the original file names and digests.
-
-## Reproducibility boundary
-
-The restored data and checkpoints were verified byte for byte. The archived statistics were independently recomputed. The training and field generation entry points were adapted for portable paths and reviewed statically. They have not been independently rerun. The historical pipeline that converts all simulated observations into expert features and replays the fitted policies across all evaluation scenarios is still separate. The results describe offline radio simulations.
-
+- [Archived source excerpts](source/README.md)

@@ -8,13 +8,13 @@ These three files preserve the original source text used in the radio simulation
 | [lab/fields29.py](lab/fields29.py) | Simulation split sizes and measurement sampling for the parent study | library28, receiver28, legacy27 |
 | [lab/service29.py](lab/service29.py) | Interface between stored observations, map estimates and predictions in the parent study | Dependencies imported by net29 |
 
-The source retains historical names. RadioWM is a conditional predictor. The parent study includes experimental configurations beyond the paper. In particular, the parent sampling routine spaces readings over the full record. Test B in the report uses the first 30 positions. Recreating that test requires its separate two-trip implementation. The [model notes](../docs/MODEL_NOTES.md) describe both sampling conventions.
+The source retains historical names. RadioWM is a conditional predictor. The parent study includes experimental configurations beyond the paper. In particular, the parent sampling routine spaces readings over the full record. Test B in the report uses the first 30 positions. The [replay script](../reproduce.py) uses recorded indices for both trips. It does not call this historical implementation. The [model notes](../docs/MODEL_NOTES.md) describe both sampling conventions.
 
 ## What can be checked now
 
 Run the repository's verify.py for numerical verification and source integrity. It does not import the historical modules. The [training feature manifest](training_features.sha256) records SHA-256 digests for 160 training files. The training ledger reports 512,000 queries and 153,600 spatial labels, with 18 epochs across 12 configurations and five seeds per configuration. These counts describe the archived run. Run the [restore utility](../restore.py) to unpack the feature arrays and weights.
 
-## Optional check for a separate archive
+## Optional check for the restored archive
 
 Run this command from the repository root only if you have the original archive with its data/features and models/relay directories.
 

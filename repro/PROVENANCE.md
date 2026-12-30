@@ -34,7 +34,7 @@ Both held-out splits use five repetitions per scenario. In `records.npz` the fir
 
 Test B pairs each stored forecast with its condition's recorded index and outcome. R5 uses single precision for the squared errors and five-fork means, then double precision for aggregation. The checker compares all 1,920 recomputed trip scores to `b_selected`. The conditions differ at 1,975 of 4,800 paired forks across 868 of the 960 pairs. The comparison therefore measures performance on the paths observed in each condition.
 
-For the separate spatial assessment, the example mask excludes 43 overlapping cells from 78 candidate cells. The checker averages stored per-run errors over the five settings, repetitions and scenarios. The reference table also shows the redrawn-field subset. Per-cell errors cannot be reconstructed from the stored averages.
+For the separate spatial assessment, the example mask excludes 43 overlapping cells from 78 candidate cells. The checker averages stored per-run errors over the five settings, repetitions and scenarios. The reference table also shows the redrawn-field subset. The [additional spatial data](map/README.md) provide individual cell values for this check.
 
 ## Intervals and CSV conventions
 

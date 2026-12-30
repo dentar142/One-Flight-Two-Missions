@@ -70,13 +70,13 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
 <!-- Inputs are passed separately to the residual update. -->
 <g>
  <rect class="group" x="18" y="34" width="76" height="104"/>
- <path class="band" d="M18.5 34.5H93.5V48H18.5ZM18.5 84H93.5V98H18.5Z"/>
+ <path class="band" d="M18.5 34.5H93.5V48H18.5ZM18.5 83H93.5V101H18.5Z"/>
  <text x="56" y="44.3">Coarse map (<tspan class="italic">a</tspan><tspan class="italic" dy="1.4">b</tspan>)</text>
  <use href="#priorTile" transform="translate(41.2 51) scale(1.23)"/>
- <path class="rule" d="M18 84H94"/>
- <text x="56" y="89.7" style="font-size:7.15px">Sample record</text>
- <text x="56" y="96.8" style="font-size:7.15px">(780 bytes)</text>
- <use href="#tower" transform="translate(33.5 103) scale(1.25)"/>
+ <path class="rule" d="M18 83H94"/>
+ <text x="56" y="90.6" style="font-size:7.15px">Sample record</text>
+ <text x="56" y="98.5" style="font-size:7.15px">(780 bytes)</text>
+ <use href="#tower" transform="translate(34.3 104) scale(1.20)"/>
  <text class="note" x="56" y="133">30 loc., 6 stations</text>
 </g>
 <path class="flow" d="M94 65H110.6"/>
@@ -142,8 +142,9 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
  <rect class="panel" x="216" y="59" width="80" height="79"/>
  <path class="band" d="M216.6 59.6H295.4V74H216.6Z"/>
  <text x="256" y="70">Map features</text>
- <text class="hint" x="256" y="85.75">mean, mask, proxy</text>
- <use href="#product" transform="translate(220 92) scale(.90)"/>
+ <text class="hint" x="256" y="85.75">power, uncertainty</text>
+ <use href="#meanTile" transform="translate(224.5 90.5) scale(1.09)"/>
+ <use href="#proxyTile" transform="translate(261.5 90.5) scale(1.09)"/>
  <g id="encodedMap"/>
  <rect class="panel" x="216" y="145" width="80" height="62"/>
  <path class="band" d="M216.6 145.6H295.4V159H216.6Z"/>
@@ -165,12 +166,12 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
  <path d="M343 100H347L359 130 347 160H343" stroke="#35393a" stroke-width="1.35" fill="none" stroke-linejoin="round"/>
  <path d="M359 130H368" stroke="#35393a" stroke-width="1.35" marker-end="url(#small)"/>
  <circle cx="359" cy="130" r="2" fill="#35393a"/>
- <text class="hint rust" x="354.5" y="85.8">6 means + 6 proxies</text>
+ <text class="hint rust" x="354.5" y="85.8">12 spatial features</text>
  <text class="hint" x="375" y="154.2">24 context</text>
  <text class="hint" x="375" y="163.1">features</text>
  <rect class="panel" x="311" y="181" width="87" height="58"/>
  <path class="band" d="M311.6 181.6H397.4V195H311.6Z"/>
- <text x="354.5" y="191.5">Weak-link head</text>
+ <text x="354.5" y="191.5">Weak-link risk</text>
  <text class="hint" x="336.4" y="203.6">Pr(SINR &lt; <tspan class="italic">τ</tspan>)</text>
  <text class="hint" x="336.4" y="212.3">Eq. (2)</text>
  <g transform="translate(361 197.4)">
@@ -181,7 +182,7 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
   <text class="note italic rust" x="7.1" y="7">τ</text>
  </g>
  <path class="rule" d="M311 215.4H398"/>
- <text class="hint" x="354.5" y="223.65">Prediction slots</text>
+ <text class="hint" x="354.5" y="223.65">Risk by slot</text>
  <g id="predictionSlots"/>
 </g>
 <!-- Online products -->
@@ -209,7 +210,7 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
  <path d="M461.5 173.25V180.4" class="flow" style="stroke-width:1.15;marker-end:url(#small)"/>
  <text class="hint" x="461.5" y="154">per 8-slot branch</text>
  <rect class="panel" x="416" y="212" width="91" height="32"/>
- <text x="461.5" y="222.4">Lower score</text>
+ <text x="461.5" y="222.4">Lower risk</text>
  <g transform="translate(443.5 233.7) scale(.91 .8)">
   <use href="#branches" opacity=".58"/>
   <path fill="none" stroke="#995228" stroke-width="1.75" d="M0 0H9L18 7H39"/>

@@ -8,7 +8,16 @@ Each observation along the executed path contains six received powers and a sign
 
 The spatial calibrator uses differences between measured and prior received powers to update the map for each station. The archived joint model combines spatial estimates with current observations. A learned weighting function shared across stations uses evidence such as spatial validation errors and the availability of past measurements. The uncertainty proxy accounts for disagreement among estimates as well as their individual variances.
 
-For each station the shared gate uses layers of width 30, 40, 20 and 10. A projection with widths 15, 32, 16 and 24 adds information about the update and its history to the 24 context features. The model transforms six estimated powers and six variances into 12 spatial features. The static head uses widths 12, 24, 12 and 1. The conditional head combines the spatial and context features using widths 36, 64, 32 and 1. Both use SiLU hidden activations. If their probabilities are s and f, the combined forecast is s + (1 − s) f. The five fitted predictors are averaged in Tests A and B.
+## Model settings
+
+| Component | Layer widths | Purpose |
+| --- | --- | --- |
+| Shared weighting network | 30 → 40 → 20 → 10 | Adjust the spatial weights and the influence of earlier measurements for each station |
+| Projection | 15 → 32 → 16 → 24 | Add map and record information to the 24 context features |
+| Static risk | 12 → 24 → 12 → 1 | Estimate the probability s of weak reception in static conditions |
+| Conditional risk | 36 → 64 → 32 → 1 | Estimate probability f of weak reception given adequate static reception |
+
+The spatial features include power gaps and the margin relative to the SINR threshold. Hidden layers use SiLU. The combined probability is s + (1 − s)f. The fixed GP baseline uses a separate fitted predictor with a fixed spatial estimator. Exposure comparisons for the default path and the risk-based path share the same forecast model.
 
 ## What the replay scores
 
@@ -23,13 +32,13 @@ The 5-s Brier score compares the fourth-slot forecast at each decision with the 
 | Evaluation | Measurements retained | Quantity evaluated |
 | --- | --- | --- |
 | Trip 2 on the same corridor | First 30 positions on the executed first trip | Exposure and 5-s Brier score after the interference phases change |
-| Separate spatial test | 30 evenly spaced indices across the complete 43-position record, including both endpoints | Received-power error on 35 cells outside the first candidate set |
+| Separate spatial test | 30 nearly evenly spaced indices across the complete 43-position record, including both endpoints | Received-power error on 35 cells outside the first candidate set |
 
-In the first protocol, a measurement row contains a 2-byte cell ID and six 4-byte powers. The 780-byte record excludes the reconstructed grid, model weights and network overhead. The second protocol uses a different sample of positions. Its map error describes spatial reconstruction, with no route-selection outcome for destination C.
+In the first protocol, a measurement row contains a 2-byte grid index and six 4-byte powers. The 780-byte record excludes the reconstructed grid, model weights and network overhead. The second protocol uses a different sample of positions. Its map error describes spatial reconstruction, with no route-selection outcome for destination C.
 
 ## Training evidence
 
-The weighted squared probability loss gives double weight to the fourth slot. The auxiliary loss coefficient is 0.15 and the mean branch contrast coefficient is 0.12. The joint objective adds a spatial term with coefficients 0.012 for absolute error, 0.005 for centered absolute error across stations and 0.002 for a variance-dependent penalty. The five joint models have 8,824 parameters each. Their training records report 18 epochs and 160 training fields. The [trainer](../training/README.md) documents the optimizer and fitting protocol.
+The weighted squared probability loss gives double weight to the fourth slot. The auxiliary loss coefficient is 0.15 and the coefficient for squared error in the difference between branch means is 0.12. The joint objective adds a spatial term with coefficients 0.012 for absolute error, 0.005 for centered absolute error across stations and 0.002 for a variance-dependent penalty. The five joint models have 8,824 parameters each. Their training records report 18 epochs and 160 training fields. Training used AdamW with an initial learning rate of 0.002 and weight decay of 0.0002. The five seeds were 17, 29, 43, 71 and 97.
 
-The [simulator](../simulator/README.md) provides radio field, measurement and time-varying interference functions. The propagation model uses 2.6 GHz, 95 m of vertical separation for the serving and competing stations and 120 m for the external sources. Dynamic tests superimpose time-varying attenuation on the base SINR. No privileged interference state is passed directly to the prediction head.
+The separate radio simulator provides radio field, measurement and time-varying interference functions. The propagation model uses 2.6 GHz, 95 m of vertical separation for the serving and competing stations and 120 m for the external sources. Dynamic tests superimpose time-varying attenuation on the base SINR. No privileged interference state is passed directly to the prediction head.
 

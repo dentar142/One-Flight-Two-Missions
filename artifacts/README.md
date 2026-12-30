@@ -10,4 +10,4 @@ The original ROWS.sha256 manifest covers 160 numeric NPZ files. Each holds x (20
 
 The original FIT.sha256 manifest covers 60 PyTorch state dictionaries and their 60 JSON records. The 12 model configurations each have seeds 17, 29, 43, 71 and 97. The reported predictor uses joint. The fixed reference uses gp. Earlier unrelated models and original server logs are excluded. The restoration utility reads the weights as bytes and does not deserialize them. Both manifest digests are fixed in restore.py and match the historical experiment ledger.
 
-The companion simulator produces wireless measurements. The feature arrays already contain the original fitted spatial features used at training time. The complete transformation from a newly simulated scene to those arrays is outside the portable entry points.
+The [training input check](../repro/features/README.md) regenerates the original synthetic observations and rebuilds the five training arrays for each of 160 fields using supplied estimates from six fitted spatial models. The release includes the fitted estimates at the original sample locations. It does not refit the six models in a new area.

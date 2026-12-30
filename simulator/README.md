@@ -11,7 +11,7 @@ python3 simulator/check_example.py example
 
 The base records are under radio/ and truth/. The optional spatial arrays cover the five residual field conditions. The dynamic arrays for the first trip and the two repeat-visit phases have separate directories. Historical phase labels A and C in the two-trip code identify interference realizations on the same corridor. They do not refer to different destinations.
 
-The comparison script checks the contents of the 187 base and spatial files in this example and the 15 archived SHA-256 values for the added interference fields. Numerical libraries and their versions can affect exact equality. A digest mismatch requires investigation. The reference values were extracted from the historical archive. The simulator has not been run independently as part of packaging.
+The comparison script checks the contents of the 187 base and spatial files in this example and the 15 archived SHA-256 values for the added interference fields. Numerical libraries and their versions can affect exact equality. A digest mismatch requires investigation. The reference values were extracted from the historical archive. The first confirmation example matched the archived arrays and interference digests. The [field check](../repro/fields/README.md) covers both evaluation sets.
 
 The generator is for offline wireless measurements. It has no equipment interface. It does not build the original expert feature pipeline, train models, run a selection policy or reproduce all paper metrics. The portable trainer starts from the original feature arrays supplied separately.
 

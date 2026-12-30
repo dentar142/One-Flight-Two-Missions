@@ -10,14 +10,15 @@ text { font-family:"Roboto Serif","Times New Roman"; font-size:7.5px; fill:#2022
        text-anchor:middle; font-variant-numeric:tabular-nums lining-nums }
 .title { font-size:9.8px; font-weight:700 }
 .group { font-size:7.6px; font-weight:700 }
-.axis { font-size:7.1px; fill:#434847; text-anchor:end }
+.axis { font-size:7.31px; fill:#434847; text-anchor:end }
 .change { font-weight:700; font-size:7.8px; }
-.small { font-size:7.1px }
-.split { font-size:7.08px; font-weight:600 }
+.small { font-size:7.31px }
+.split { font-size:7.26px; font-weight:600 }
 </style>
+<body>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 155.56" role="img" aria-labelledby="heading desc">
 <title id="heading">Route exposure, spatial map error and 5-s Brier score</title>
-<desc id="desc">Across both evaluation splits, online risk-based selection and Trip-1 map inheritance lower the fraction of weak slots. Spatial calibration lowers both errors on the C-only grid. risk-based selection raises the selected-path Brier score.</desc>
+<desc id="desc">Across both evaluation splits, online risk-based selection and map reuse lower the fraction of weak slots. Spatial calibration lowers both errors on the C-only grid. Risk-based selection raises the selected-path Brier score.</desc>
 </svg>
 <script>
 const svg = document.querySelector('svg');
@@ -137,8 +138,8 @@ for (let i=0;i<2;i++) {
 }
 key(40,108,'Default',gray);
 key(40,118,'Risk-based',blue,true);
-key(129,66,'No handoff',gray);
-key(129,76,'Inherited map',rust,true);
+key(129,66,'Coarse map',gray);
+key(129,76,'Updated map',rust,true);
 // Map changes
 for(let i=0;i<2;i++) {
   spatial[i].forEach(([prior,calibrated,drop],k)=>{
@@ -168,7 +169,22 @@ for(let i=0;i<2;i++) {
 }
 label(446,134,'Δ vs. default','split');
 for(let x of [118,293,446])line(x,141.3,x,152,rule,.62);
-for(let x of [214,357])line(x,1,x,154.56,frame,1.04);
-box(.96,.96,514.08,153.64,'none',ink,1.6);
+// Keep the original scale of each plot. Export separate vector panels for typesetting.
+const spans=[[0,214],[214,357],[357,516]];
+const selected=Number(document.body.dataset.panel);
+if(Number.isInteger(selected)){
+ const [left,right]=spans[selected];
+ for(const a of [...svg.children]){
+  if(!['line','path','rect','circle','text'].includes(a.tagName))continue;
+  const bb=a.getBBox();
+  if(bb.width>400) continue;
+  const mid=bb.x+bb.width/2;
+  if(mid<left||mid>=right) a.remove();
+ }
+ svg.setAttribute('viewBox',left+' 0 '+(right-left)+' 155.56');
+ box(left+.55,.55,right-left-1.10,154.46,'none',ink,1.02);
+} else {
+ for (const [l,r] of spans)box(l+.55,.55,r-l-1.1,154.46,'none',ink,1.02);
+}
 </script>
 </html>

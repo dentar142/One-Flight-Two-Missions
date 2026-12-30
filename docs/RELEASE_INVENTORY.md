@@ -8,6 +8,7 @@ The [verification guide](../repro/README.md) explains how to use the offline che
 
 | File | What a reviewer can check |
 | --- | --- |
+| [Archived source](../source/) | Three source modules, 160 training file digests and an optional integrity check for separately supplied files |
 | `repro/check.py`, `repro/requirements.txt` | Calculation of the statistics in the [reference results](../repro/results.csv) from the saved evidence |
 | `repro/SHA256SUMS` | Integrity of the files in the verification package |
 | `repro/records.npz` | Weak-slot counts, selected-path probability errors and spatial map errors across both evaluation splits |

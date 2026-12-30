@@ -35,6 +35,7 @@ Exposure reductions are percentage points (pp). A positive Brier change means hi
 The 780-byte sample holds 30 cell IDs and six received powers per location. The derived map and network overhead are separate. Test B uses the first 30 positions of the first trip. Test C uses 30 evenly spaced positions and assesses power at cells outside the first candidate set. No dedicated survey was simulated.
 
 - [Reported values and paired intervals](repro/results.csv)
+- [Model source snapshots, training file digests and optional archive check](source/README.md)
 - [Inputs, prediction head, loss and evaluation protocol](docs/MODEL_NOTES.md)
 - [Evidence inventory and remaining requirements for a full rerun](docs/RELEASE_INVENTORY.md)
 - [Data provenance and statistical conventions](repro/PROVENANCE.md)

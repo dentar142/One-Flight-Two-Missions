@@ -36,9 +36,11 @@ for stem,tag,obj,pdf in [('architecture','EXAMPLE_JSON',ex,'architecture_nature_
         print_page(page,out/(pdf+'.pdf'),root/'fonts')
 
 # Individual panel files for the three independent plots on page four.
-for index,(name,width) in enumerate([('exposure',214),('map_error',143),('brier',159)]):
+# Match the three LaTeX slots in PDF points. Only the print size changes.
+for index,(name,width) in enumerate([('exposure',206.16),('map_error',137.78),('brier',153.20)]):
     template=(root/'results.html').read_text(encoding='utf-8')
     template=template.replace('<body>',f'<body data-panel="{index}">').replace('516pt',f'{width}pt')
+    template=template.replace('155.56pt','149.88pt')
     with tempfile.TemporaryDirectory() as tmp:
         page=Path(tmp)/'panel.html'
         page.write_text(template.replace('RESULTS_JSON',json.dumps(source)),encoding='utf-8')

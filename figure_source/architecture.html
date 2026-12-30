@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <title>Radio map reuse and link risk prediction</title>
 <style>
-@page { size: 516pt 294.32pt; margin: 0 }
+@page { size: 514.1pt 293.24pt; margin: 0 }
 *{margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-html,body,body>svg{width:516pt;height:294.32pt;display:block;background:white}
+html,body,body>svg{width:514.1pt;height:293.24pt;display:block;background:white}
 svg{font-family:"Roboto Serif",serif;--rust:#995228;--ink:#282b2c;--blue:#34617b}
 text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
 .stage text{font-size:10px;font-weight:730}
@@ -27,7 +27,7 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
 .trace{stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round;fill:none}
 </style>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 294.32" role="img" aria-labelledby="title description">
-<title id="title">Map calibration, conditional prediction and branch scoring</title>
+<title id="title">Map calibration, conditional prediction, and branch scoring</title>
 <desc id="description">Six-station measurements update the prior. The predictor combines spatial estimates with the observed history. Each branch score sums eight predicted probabilities. The updated map is available to a later trip.</desc>
 <defs>
 
@@ -76,8 +76,9 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
  <path class="rule" d="M18 83H94"/>
  <text x="56" y="90.6" style="font-size:7.15px">Sample record</text>
  <text x="56" y="98.5" style="font-size:7.15px">(780 bytes)</text>
- <use href="#tower" transform="translate(34.3 104) scale(1.20)"/>
- <text class="note" x="56" y="133">30 loc., 6 stations</text>
+ <use href="#tower" transform="translate(38.9 103) scale(.95)"/>
+ <text class="note" x="56" y="125.8">30 locations</text>
+ <text class="note" x="56" y="134.4">6 stations</text>
 </g>
 <path class="flow" d="M94 65H110.6"/>
 <path class="flow" d="M94 113H101V77H110.6"/>
@@ -149,8 +150,8 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
  <rect class="panel" x="216" y="145" width="80" height="62"/>
  <path class="band" d="M216.6 145.6H295.4V159H216.6Z"/>
  <text x="256" y="155.5" style="font-size:7.6px">Context</text>
- <text class="hint" x="256" y="169">history, location,</text>
- <text class="hint" x="256" y="177.5">forecast horizon</text>
+ <text class="hint" x="256" y="169">history, position,</text>
+ <text class="hint" x="256" y="177.5">and lead time</text>
  <use href="#wave" transform="translate(221 182) scale(.76 .50)" style="stroke-width:2"/>
  <use href="#history" transform="translate(221 194) scale(.61 .46)"/>
  <path d="M265 182L274 189V196L265 203M265 190L274 192M265 197L274 194" fill="none" stroke="#606b68" stroke-width="1"/>
@@ -195,7 +196,7 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
   <path d="M.8 7.4L3.1 5 6.5 6 11 2.7" stroke="#416a80" stroke-width=".85" fill="none"/>
  </g>
  <text x="468" y="63.1" class="rust">Reusable map</text>
- <text class="hint" x="461.5" y="77.4">mean, mask, proxy</text>
+ <text class="hint" x="461.5" y="77.4">mean, mask, and proxy</text>
  <use href="#product" transform="translate(425.5 81.5) scale(.9)"/>
  <rect class="group" x="411" y="113" width="101" height="136"/>
  <rect class="panel" x="416" y="118" width="91" height="83"/>
@@ -245,10 +246,10 @@ text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
 <rect x="6" y="269.5" width="504" height="18.8" class="group" style="fill:#f5f6f5"/>
 <g id="offline">
  <text x="69" y="281.6" style="font-size:7.7px">Offline replay / evaluation</text>
- <path stroke="#858e90" stroke-width=".7" d="M132 273V284.8M218 273V284.8M277 273V284.8"/>
- <text x="175" y="281.6" class="note" style="font-weight:495">42-slot exposure</text>
+ <path stroke="#858e90" stroke-width=".7" d="M132 273V284.8M214 273V284.8M281 273V284.8"/>
+ <text x="173" y="281.6" class="note" style="font-weight:495">42-slot exposure</text>
  <text x="247.5" y="281.6" class="note" style="font-weight:495">5-s Brier score</text>
- <text x="326" y="281.6" class="note" style="font-weight:495">C-only map error</text>
+ <text x="328" y="281.6" class="note" style="font-weight:495">Map error at 35 cells</text>
  <rect x="375" y="271.9" width="131.5" height="14" fill="#fff" stroke="#43494a" stroke-width=".77"/>
  <g transform="translate(385 274.1)" stroke="#353b3c" stroke-width=".96">
   <path d="M1.5 4V2.65a2.35 2.35 0 0 1 4.7 0V4" fill="none"/>

@@ -8,17 +8,17 @@ html,body,svg { margin:0; display:block; width:516pt; height:155.56pt }
 body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
 text { font-family:"Roboto Serif","Times New Roman"; font-size:7.5px; fill:#202223;
        text-anchor:middle; font-variant-numeric:tabular-nums lining-nums }
-.title { font-size:9.8px; font-weight:700 }
+.title { font-size:8.40px; font-weight:700 }
 .group { font-size:7.6px; font-weight:700 }
-.axis { font-size:7.31px; fill:#434847; text-anchor:end }
+.axis { font-size:7.42px; fill:#434847; text-anchor:end }
 .change { font-weight:700; font-size:7.8px; }
-.small { font-size:7.31px }
-.split { font-size:7.26px; font-weight:600 }
+.small { font-size:7.42px }
+.split { font-size:7.37px; font-weight:600 }
 </style>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 155.56" role="img" aria-labelledby="heading desc">
-<title id="heading">Route exposure, spatial map error and 5-s Brier score</title>
-<desc id="desc">Across both evaluation splits, online risk-based selection and map reuse lower the fraction of weak slots. Spatial calibration lowers both errors on the C-only grid. Risk-based selection raises the selected-path Brier score.</desc>
+<title id="heading">Route exposure, spatial map error, and 5-s Brier score</title>
+<desc id="desc">Across both evaluation splits, online risk-based selection and map reuse lower the fraction of weak slots. Spatial calibration lowers both errors at 35 cells unique to C. Risk-based selection raises the selected-path Brier score.</desc>
 </svg>
 <script>
 const svg = document.querySelector('svg');
@@ -59,9 +59,9 @@ const {online,handoff,spatial,brier}=RESULTS_JSON;
 box(1,138.5,514,16,'#f5f5f5');
 line(1,138.5,515,138.5,rule,.65);
 box(0,0,516,18.5,'#ecedec');
-label(107,12.8,'(a) Weak-link exposure','title');
-label(285.5,12.8,'(b) Spatial map error (dB)','title');
-label(436.5,12.8,'(c) 5-s Brier score','title');
+label(107,12.8,'(a) Weak-link exposure (Tests A & B)','title');
+label(285.5,12.8,'(b) Spatial map error (Test C)','title');
+label(436.5,12.8,'(c) 5-s Brier score (Test A)','title');
 line(0,18.5,516,18.5,frame,1);
 key(11,30,'Reference',gray);
 key(70,30,'System',ink,true);
@@ -73,10 +73,11 @@ function mapKey(x,s,c,solid) {
   mark(x+6.4,27.5,c,solid,'square',1.9);
   label(x+11,30,s,'small',ink,'start');
 }
-mapKey(220.5,'Prior',gray,false);
-mapKey(255.5,'Calibrated',rust,true);
-line(308,23,308,32,rule,.65);
-label(332.5,30,'C-only grid','small');
+mapKey(222,'Prior',gray,false);
+mapKey(260,'Updated map',rust,true);
+line(326,23,326,32,rule,.65);
+label(341.5,30,'dB','group',gray);
+
 const neutral='#d6dad9',bar='#376481';
 function barKey(x,title,fill,outline) {
   box(x,24.6,7.5,5.6,fill,outline,.6);
@@ -84,7 +85,7 @@ function barKey(x,title,fill,outline) {
 }
 barKey(361,'Default',neutral,'#808b8b');
 barKey(405,'Risk-based',bar,steel);
-line(459,23,459,32,rule,.65);
+line(462,23,462,32,rule,.65);
 label(486,30,'↓ better','small',gray);
 function group(x,X,s,c=ink,bg='#ecf0ef') {
   box(x,36,X-x,13,bg);

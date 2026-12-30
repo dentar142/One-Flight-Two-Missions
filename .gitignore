@@ -1,0 +1,4 @@
+__pycache__/
+.venv/
+recomputed.csv
+.DS_Store

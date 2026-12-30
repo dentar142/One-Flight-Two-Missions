@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Paired service outcomes</title>
+<style>
+@page { size: 516pt 155.56pt; margin: 0 }
+html,body,svg { margin:0; display:block; width:516pt; height:155.56pt }
+body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+text { font-family:"Roboto Serif","Times New Roman"; font-size:7.5px; fill:#202223;
+       text-anchor:middle; font-variant-numeric:tabular-nums lining-nums }
+.title { font-size:9.8px; font-weight:700 }
+.group { font-size:7.6px; font-weight:700 }
+.axis { font-size:7.1px; fill:#434847; text-anchor:end }
+.change { font-weight:700; font-size:7.8px; }
+.small { font-size:7.1px }
+.split { font-size:7.08px; font-weight:600 }
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 155.56" role="img" aria-labelledby="heading desc">
+<title id="heading">Route exposure, spatial map error and 5-s Brier score</title>
+<desc id="desc">Across both evaluation splits, online risk-based selection and Trip-1 map inheritance lower the fraction of weak slots. Spatial calibration lowers both errors on the C-only grid. risk-based selection raises the selected-path Brier score.</desc>
+</svg>
+<script>
+const svg = document.querySelector('svg');
+const ink='#232525',gray='#525957',frame='#383b3c',rule='#aab2b0',grid='#d5dbda',
+      blue='#34627d',steel='#25495d',rust='#995228',clay='#ac6133',paper='#fff';
+function el(tag,attrs,s) {
+  const a=document.createElementNS(svg.namespaceURI,tag);
+  for (const [key,v] of Object.entries(attrs)) a.setAttribute(key,v);
+  if(s!==undefined) a.textContent=s;
+  svg.append(a); return a;
+}
+function label(x,y,s,c='',color,anchor) {
+  const t=el('text',{x,y,class:c},s);
+  if(color)t.style.fill=color;
+  if(anchor)t.style.textAnchor=anchor;
+  return t;
+}
+function box(x,y,w,h,fill,stroke='none',sw=0) {
+  return el('rect',{x,y,width:w,height:h,fill,stroke,'stroke-width':sw});
+}
+function line(x,y,X,Y,stroke,width,dash='none') {
+  el('line',{x1:x,y1:y,x2:X,y2:Y,stroke,'stroke-width':width,'stroke-dasharray':dash});
+}
+function mark(x,y,color,solid=false,shape='circle',r=2.5) {
+  const fill=solid?color:paper, sw=solid ? .7 : 1.15;
+  if(shape==='square') box(x-r,y-r,2*r,2*r,fill,color,sw);
+  else if(shape==='diamond') el('path',{d:`M${x},${y-r}l${r},${r} -${r},${r} -${r},-${r}Z`,fill,stroke:color,'stroke-width':sw});
+  else el('circle',{cx:x,cy:y,r,fill,stroke:color,'stroke-width':sw});
+}
+function key(x,y,s,c,solid=false,shape) {
+  mark(x,y-2.5,c,solid,shape,shape==='diamond'?2.7:2.25);
+  label(x+5.3,y,s,'',null,'start');
+}
+// Reported paired changes, independent of the rounding of the endpoints.
+const splits=['Confirmation','Replication'];
+const {online,handoff,spatial,brier}=RESULTS_JSON;
+// Panel hierarchy
+box(1,138.5,514,16,'#f5f5f5');
+line(1,138.5,515,138.5,rule,.65);
+box(0,0,516,18.5,'#ecedec');
+label(107,12.8,'(a) Weak-link exposure','title');
+label(285.5,12.8,'(b) Spatial map error (dB)','title');
+label(436.5,12.8,'(c) 5-s Brier score','title');
+line(0,18.5,516,18.5,frame,1);
+key(11,30,'Reference',gray);
+key(70,30,'System',ink,true);
+key(117,30,'Fixed GP',gray,false,'diamond');
+line(168,23,168,32,rule,.65);
+label(190.5,30,'↓ better','',gray);
+function mapKey(x,s,c,solid) {
+  mark(x,27.5,c,solid,'circle',2.05);
+  mark(x+6.4,27.5,c,solid,'square',1.9);
+  label(x+11,30,s,'small',ink,'start');
+}
+mapKey(220.5,'Prior',gray,false);
+mapKey(255.5,'Calibrated',rust,true);
+line(308,23,308,32,rule,.65);
+label(332.5,30,'C-only grid','small');
+const neutral='#d6dad9',bar='#376481';
+function barKey(x,title,fill,outline) {
+  box(x,24.6,7.5,5.6,fill,outline,.6);
+  label(x+10,30,title,'small',ink,'start');
+}
+barKey(361,'Default',neutral,'#808b8b');
+barKey(405,'Risk-based',bar,steel);
+line(459,23,459,32,rule,.65);
+label(486,30,'↓ better','small',gray);
+function group(x,X,s,c=ink,bg='#ecf0ef') {
+  box(x,36,X-x,13,bg);
+  label((x+X)/2,45.3,s,'group',c);
+}
+group(28,118,'Online (Trip 1)',steel,'#e4ecf1');
+group(118,208,'Map reuse (Trip 2)',rust,'#f6ece3');
+for(let i=0;i<2;i++) {
+  group(234+59*i,293+59*i,splits[i]);
+  group(382+64*i,446+64*i,splits[i]);
+}
+const topY=57, base=123;
+const scale=(min,max)=>v=>base-(base-topY)*(v-min)/(max-min);
+const exposureY=scale(.865,.910), mapY=scale(2.5,4.5), scoreY=scale(0,.10);
+function axes(x,X,div,ys,ticks,prec) {
+  for (const v of ticks){
+    const y=ys(v);
+    const cuts = x===234 && (v===4.5||v===3.5) ? [[267,289],[326,348]]
+               : x===382 && v===.10 ? [[415,443],[479,507]] : [];
+    let start=x;
+    for(const [a,b] of cuts){line(start,y,a,y,grid,.55);start=b;}
+    line(start,y,X,y,grid,.55);
+    line(x-2.4,y,x,y,gray,.65);
+    label(x-4.1,y+2.45,v.toFixed(prec),'axis');
+  }
+  line(x,topY,x,base,gray,.65);
+  line(x,base,X,base,gray,.75);
+  line(div,36,div,49,rule,.6);
+  line(div,50,div,base,rule,.58,'2.5 2.5');
+}
+axes(28,208,118,exposureY,[.865,.880,.895,.910],3);
+axes(234,352,293,mapY,[2.5,3,3.5,4,4.5],1);
+axes(382,510,446,scoreY,[0,.025,.050,.075,.100],3);
+// Slopes and independent fixed GP anchors
+for (let i=0;i<2;i++) {
+  const a=online[i], b=handoff[i], x=50.5+45*i, X=x+90;
+  let y=exposureY(a.ref), Y=exposureY(a.predictor);
+  line(x-14,y,x+6,Y,blue,2);
+  mark(x-14,y,gray); mark(x+6,Y,blue,true,'circle',2.85);
+  mark(x+15,exposureY(a.gp),gray,false,'diamond',3.1);
+  label(x,149.4,'−'+a.pp.toFixed(2)+' pp','change',steel);
+  y=exposureY(b.cleared); Y=exposureY(b.inherited);
+  line(X-13,y,X+13,Y,clay,2);
+  mark(X-13,y,gray); mark(X+13,Y,rust,true,'circle',2.85);
+  label(X,149.4,'−'+b.pp.toFixed(2)+' pp','change',rust);
+  for (const u of [x,X]) {
+    const tick=label(u,134,splits[i],'split');
+    tick.setAttribute("letter-spacing","-.43px");
+    tick.style.fontWeight="450";
+  }
+}
+key(40,108,'Default',gray);
+key(40,118,'Risk-based',blue,true);
+key(129,66,'No handoff',gray);
+key(129,76,'Inherited map',rust,true);
+// Map changes
+for(let i=0;i<2;i++) {
+  spatial[i].forEach(([prior,calibrated,drop],k)=>{
+    const x=248.75+59*i+29.5*k, a=mapY(prior), b=mapY(calibrated);
+    const shape=k?'square':'circle';
+    line(x,a,x,b,clay,2);
+    mark(x,a,gray,false,shape,2.6);
+    mark(x,b,rust,true,shape,2.85);
+    box(x-10.1,a-11.6,20.2,7.0,paper);
+    box(x-10.1,b+4.1,20.2,7.2,paper);
+    label(x,a-5.65,prior.toFixed(3),'small',ink);
+    label(x,b+10.2,calibrated.toFixed(3),'small',rust);
+    label(x,149.4,'−'+drop.toFixed(3),'change',rust);
+    label(x,134,k?'RMSE':'MAE','split');
+  });
+}
+// Paired score bars
+for(let i=0;i<2;i++) {
+  const x=414+64*i;
+  for(let j=0;j<2;j++) {
+    const q=brier[i][j],cx=x+(j?15:-15),y=scoreY(q);
+    box(cx-10.8,y+.3,21.6,base-y-.6,j?bar:neutral,j?steel:'#808b8b',.6);
+    box(cx-13.7,y-8.95,27.4,7.2,paper);
+    label(cx,y-3.0,q.toFixed(5),'small',j?steel:ink);
+  }
+  label(x,149.4,'+'+brier[i][2].toFixed(5),'change',steel);
+}
+label(446,134,'Δ vs. default','split');
+for(let x of [118,293,446])line(x,141.3,x,152,rule,.62);
+for(let x of [214,357])line(x,1,x,154.56,frame,1.04);
+box(.96,.96,514.08,153.64,'none',ink,1.6);
+</script>
+</html>

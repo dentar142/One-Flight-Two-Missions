@@ -1,0 +1,21 @@
+test,split,metric,scenarios,records,reference,comparison,reference_value,comparison_value,value_unit,contrast,estimate,estimate_unit,ci95_low,ci95_high,bootstrap_seed
+A,Confirmation,weak-link exposure,64,320,default,predictor,0.90252976,0.89263393,fraction,reference-comparison,0.98958333,pp,0.43154762,1.56250000,20261248
+A,Confirmation,weak-link exposure,64,320,fixed GP,predictor,0.89360119,0.89263393,fraction,comparison-reference,-0.09672619,pp,-0.31994048,0.10416667,20261241
+A,Confirmation,slots at or above 5 dB,64,320,default,predictor,1310.00000000,1443.00000000,slots,100*(comparison/reference-1),10.15267176,%,,,
+A,Confirmation,5-s Brier,64,320,default,predictor,0.08166833,0.09202405,score,comparison-reference,0.01035572,score,0.00293356,0.01769979,20261258
+B,Confirmation,weak-link exposure,64,320,no handoff,handoff,0.88616071,0.87485119,fraction,reference-comparison,1.13095238,pp,0.76636905,1.51041667,20
+B,Confirmation,weak slots,64,320,no handoff,handoff,11910.00000000,11758.00000000,slots,reference-comparison,152.00000000,slots,,,
+B,Confirmation,5-s Brier,64,320,no handoff,handoff,0.09406692,0.09971783,score,comparison-reference,0.00565091,score,-0.00287272,0.01410018,22
+C,Confirmation,MAE,64,1600,prior,calibrated,3.41893112,2.89462819,dB,reference-comparison,0.52430293,dB,,,
+C,Confirmation,RMSE,64,1600,prior,calibrated,4.22786241,3.73120526,dB,reference-comparison,0.49665714,dB,,,
+C,Confirmation,MAE under residual redraw,64,320,prior,calibrated,3.38180620,4.04029000,dB,reference-comparison,-0.65848380,dB,,,
+A,Replication,weak-link exposure,128,640,default,predictor,0.89858631,0.88537946,fraction,reference-comparison,1.32068452,pp,0.94494048,1.70014881,20261250
+A,Replication,weak-link exposure,128,640,fixed GP,predictor,0.88478423,0.88537946,fraction,comparison-reference,0.05952381,pp,-0.14508929,0.27157738,20261243
+A,Replication,slots at or above 5 dB,128,640,default,predictor,2726.00000000,3081.00000000,slots,100*(comparison/reference-1),13.02274395,%,,,
+A,Replication,5-s Brier,128,640,default,predictor,0.07723922,0.09389308,score,comparison-reference,0.01665386,score,0.01101527,0.02229685,20261258
+B,Replication,weak-link exposure,128,640,no handoff,handoff,0.88735119,0.87607887,fraction,reference-comparison,1.12723214,pp,0.82961310,1.42857143,20
+B,Replication,weak slots,128,640,no handoff,handoff,23852.00000000,23549.00000000,slots,reference-comparison,303.00000000,slots,,,
+B,Replication,5-s Brier,128,640,no handoff,handoff,0.09874506,0.09779988,score,comparison-reference,-0.00094519,score,-0.00726971,0.00560147,22
+C,Replication,MAE,128,3200,prior,calibrated,3.44006138,2.92052478,dB,reference-comparison,0.51953660,dB,,,
+C,Replication,RMSE,128,3200,prior,calibrated,4.26740003,3.75816018,dB,reference-comparison,0.50923985,dB,,,
+C,Replication,MAE under residual redraw,128,640,prior,calibrated,3.34595269,4.06940611,dB,reference-comparison,-0.72345342,dB,,,

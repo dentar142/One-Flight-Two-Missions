@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bin -text
+*.npz -text
+*.pdf -text
+*.png -text
+*.ttf -text
+repro/audit_totals.csv -text

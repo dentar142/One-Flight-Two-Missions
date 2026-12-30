@@ -1,6 +1,6 @@
 # Evidence and reproducibility
 
-The accompanying records support checks of reported statistics, example forecasts and a serialized measurement record. Regenerating forecasts from raw simulated signals or retraining the predictor requires additional material listed below. The [model notes](MODEL_NOTES.md) describe the prediction interface and the two sampling protocols.
+The accompanying records support checks of reported statistics, example forecasts and a serialized measurement record. The [artifact archive](../artifacts/README.md) contains the training arrays and fitted models. Regeneration of all paper results from raw simulated inputs still requires the steps listed below. The [model notes](MODEL_NOTES.md) describe the prediction interface and the two sampling protocols.
 
 ## Files available for review
 
@@ -40,11 +40,9 @@ The five spatial conditions, in order, retain the original residual field, chang
 
 ## Materials needed for full regeneration
 
-1. Complete simulated field and interference generators, scenario definitions, candidate libraries, split assignments, seeds and reference signals for every run.
-2. Training and development records, feature construction and normalization, spatial expert fits, the complete prediction head and the mapping between input fields and model features.
-3. Training entry points, optimization settings, loss schedule, checkpoint selection records and the exact fitted weights and configuration for each comparison.
-4. Full per-run forecasts, measured prefixes, map support positions, reference and estimated powers, evaluation masks and unrounded outputs linking the raw simulations to the saved arrays.
-5. A versioned software environment, dependency and data licenses, a permanent release identifier and an independent end-to-end reproduction record.
+The release includes all 160 frozen training arrays, all 60 checkpoint pairs, a standalone training entry point and the radio field generator. The original source listings retain legacy imports for inspection. The portable entry points are documented in [training](../training/README.md) and [simulation](../simulator/README.md).
+
+Independent end-to-end reproduction still requires a verified feature construction and spatial expert pipeline between the simulator and the predictor, integration of the test-specific evaluation drivers with the archived corrections, a matched software environment and an independent training and simulation run. Machine-specific configuration and historical internal logs are excluded. The portable generator and trainer have not been run as part of packaging.
 
 ## Additional default comparison
 

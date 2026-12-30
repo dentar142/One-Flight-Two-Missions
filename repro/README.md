@@ -30,6 +30,5 @@ Each score uses the forecast and outcome for that condition's recorded path. Bot
 
 ## Scope
 
-The package supports statistical verification and selected data checks. It omits training data, weights, the simulator and the full experiment archive. It cannot regenerate predictions or establish over-the-air performance. The NPZ file covers two handoff conditions. The separate default comparison uses the additional counts in [trip2_exposure.csv](../docs/trip2_exposure.csv). The top-level verification script checks all three conditions.
+This subdirectory supports statistical checks from archived outputs. The repository also provides [training data and model restoration](../artifacts/README.md), [training code](../training/README.md) and the [radio simulator](../simulator/README.md). The complete pipeline has not been independently rerun.
 
-[Provenance and methods](PROVENANCE.md) identifies the source snapshot, data fields, interval calculation and coverage of each check.

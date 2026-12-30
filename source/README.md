@@ -1,6 +1,6 @@
 # Archived model and data definitions
 
-These three files preserve the original source text used in the radio simulation project. Their SHA-256 digests match the archived source receipt. They document how the reported predictor uses signal measurements. The release lacks the dependencies and data required to run these modules.
+These three files preserve the original source text used in the radio simulation project. Their SHA-256 digests match the archived source receipt. They document how the reported predictor uses signal measurements. These historical modules keep their original imports. Use the separate [training](../training/README.md) and [radio simulation](../simulator/README.md) entry points for portable paths.
 
 | File | Contents | Required project modules absent here |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ The source retains historical names. RadioWM is a conditional predictor. The par
 
 ## What can be checked now
 
-Run the repository's verify.py for numerical verification and source integrity. It does not import the historical modules. The [training feature manifest](training_features.sha256) records SHA-256 digests for 160 training files. The training ledger reports 512,000 queries and 153,600 spatial labels, with 18 epochs across 12 configurations and five seeds per configuration. These counts describe the archived run. Only the manifest is included for the training arrays.
+Run the repository's verify.py for numerical verification and source integrity. It does not import the historical modules. The [training feature manifest](training_features.sha256) records SHA-256 digests for 160 training files. The training ledger reports 512,000 queries and 153,600 spatial labels, with 18 epochs across 12 configurations and five seeds per configuration. These counts describe the archived run. Run the [restore utility](../restore.py) to unpack the feature arrays and weights.
 
 ## Optional check for a separate archive
 
@@ -22,4 +22,5 @@ Run this command from the repository root only if you have the original archive 
 
 The checker uses the Python standard library. It hashes the 160 arrays and checks the predictor and fixed GP checkpoint pairs for seeds 17, 29, 43, 71 and 97. It reads only bytes and JSON metadata. No model is deserialized. Missing or inconsistent files yield a nonzero exit code.
 
-The independent source receipt anchors the joint model for seed 29. Other model digests come from their accompanying JSON files, so those checks establish internal consistency only. Full reproduction also needs the remaining simulator and model modules, environment, training entry point, evaluation inputs and test-specific drivers. The [inventory](../docs/RELEASE_INVENTORY.md) lists these gaps.
+This optional check uses one pinned model digest and the accompanying JSON records. The restore utility separately checks all 120 training artifacts and the complete feature set against two externally recorded manifest digests. See the [inventory](../docs/RELEASE_INVENTORY.md) for the remaining steps.
+

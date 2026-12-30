@@ -8,7 +8,7 @@ Each observation along the executed path contains six received powers and a sign
 
 The spatial calibrator uses differences between measured and prior received powers to update the map for each station. The archived joint model combines spatial estimates with current observations. A learned weighting function shared across stations uses evidence such as spatial validation errors and the availability of past measurements. The uncertainty proxy accounts for disagreement among estimates as well as their individual variances.
 
-The prediction head receives six power estimates, six uncertainty proxies and a 24-dimensional context vector. A projection with widths 15, 32 and 24 adds information about the update and its history to that vector. These dimensions describe the interface to the head. Candidate and horizon indices identify the location and time being queried. The archive does not specify a separate input channel for each index.
+For each station the shared gate uses layers of width 30, 40, 20 and 10. A projection with widths 15, 32, 16 and 24 adds information about the update and its history to the 24 context features. The model transforms six estimated powers and six variances into 12 spatial features. The static head uses widths 12, 24, 12 and 1. The conditional head combines the spatial and context features using widths 36, 64, 32 and 1. Both use SiLU hidden activations. If their probabilities are s and f, the combined forecast is s + (1 − s) f. The five fitted predictors are averaged in Tests A and B.
 
 ## What the replay scores
 
@@ -29,6 +29,7 @@ In the first protocol, a measurement row contains a 2-byte cell ID and six 4-byt
 
 ## Training evidence
 
-The source extract defines a weighted squared probability loss with double weight at the fourth slot, an auxiliary term with coefficient 0.15 and a term with coefficient 0.12 for error in the difference between the two branches' mean weak-slot rates. A separate spatial loss includes absolute power error, error after centering across stations and a variance-dependent penalty. The available functions do not establish the full training schedule or the final combination of losses for every reported model.
+The weighted squared probability loss gives double weight to the fourth slot. The auxiliary loss coefficient is 0.15 and the mean branch contrast coefficient is 0.12. The joint objective adds a spatial term with coefficients 0.012 for absolute error, 0.005 for centered absolute error across stations and 0.002 for a variance-dependent penalty. The five joint models have 8,824 parameters each. Their training records report 18 epochs and 160 training fields. The [trainer](../training/README.md) documents the optimizer and fitting protocol.
 
-These details come from the archived model definition (`net29.py`), replay interface (`service29.py`), sampling definition (`fields29.py`) and online evaluation (`dynamic_route_brier_run.py`). The [release inventory](RELEASE_INVENTORY.md) distinguishes checks on saved outputs from the materials still needed to regenerate them. All performance estimates come from offline simulation with fixed candidates. The evaluation includes no over-the-air measurements.
+The [simulator](../simulator/README.md) provides radio field, measurement and time-varying interference functions. The propagation model uses 2.6 GHz, 95 m of vertical separation for the serving and competing stations and 120 m for the external sources. Dynamic tests superimpose time-varying attenuation on the base SINR. No privileged interference state is passed directly to the prediction head.
+

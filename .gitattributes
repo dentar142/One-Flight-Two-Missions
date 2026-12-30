@@ -5,3 +5,5 @@
 *.png -text
 *.ttf -text
 repro/audit_totals.csv -text
+*.xz -text
+artifacts/training/part-* -text

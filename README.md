@@ -2,7 +2,7 @@
 
 **A Radio Map Service for Assessing Link Risk Across Flights**
 
-The LAWN Replay Check package accompanies an IEEE AESS LAWN Track A report. It lets readers recompute the reported statistics from saved simulation outputs and rebuild the figures. All numerical checks run offline on a CPU.
+The LAWN Replay Check package accompanies an IEEE AESS LAWN Track A report. It lets readers recompute the reported statistics from saved simulation outputs and rebuild the figures. The statistics and archive checks run offline on a CPU. Training data, fitted models and a radio simulator are included below.
 
 ![Exposure, spatial error and forecast error in the two held-out sets](figures/results_three_panel.png)
 
@@ -35,12 +35,28 @@ Exposure reductions are percentage points (pp). A positive Brier change means hi
 The 780-byte sample holds 30 cell IDs and six received powers per location. The derived map and network overhead are separate. Test B uses the first 30 positions of the first trip. Test C uses 30 evenly spaced positions and assesses power at cells outside the first candidate set. No dedicated survey was simulated.
 
 - [Reported values and paired intervals](repro/results.csv)
-- [Model source snapshots, training file digests and optional archive check](source/README.md)
+- [Model source snapshots, training file digests and archive check](source/README.md)
 - [Inputs, prediction head, loss and evaluation protocol](docs/MODEL_NOTES.md)
 - [Evidence inventory and remaining requirements for a full rerun](docs/RELEASE_INVENTORY.md)
 - [Data provenance and statistical conventions](repro/PROVENANCE.md)
 - [Figure sources and build instructions](figure_source/README.md)
 
+## Restore the released data and weights
+
+Download the complete repository. From the repository root, use Python 3.11 or newer for the restoration command.
+
+~~~sh
+python3 restore.py --output archive
+python3 source/check_artifacts.py archive
+~~~
+
+The first command validates the archive parts and checks all 160 feature files, 60 PyTorch state dictionaries and 60 training records against their original SHA-256 manifests. It uses a new directory and needs about 1 GB of free disk space beyond the checkout. Use the --models-only flag on the first command to restore only the model pairs. The second command expects all training arrays and focuses on the two report configurations, joint and gp.
+
+- [Training from the released features](training/README.md) requires a single visible CUDA GPU. There are 512,000 query examples and 153,600 spatial labels.
+- [Synthetic radio field generation](simulator/README.md) uses NumPy and SciPy. The release includes an archived numerical reference for one confirmation scenario.
+- [Training archive format and provenance](artifacts/README.md) describes the original file names and digests.
+
 ## Reproducibility boundary
 
-This release supports statistical replication from archived predictions and outcomes. Test A provides trip-level Brier scores. Test B includes forecasts matched to observed outcomes at individual forks. Test C includes per-trial spatial errors. The archive omits the full simulator, training set, feature pipeline and fitted checkpoints. It cannot regenerate every prediction, retrain the model or establish performance on physical radios.
+The restored data and checkpoints were verified byte for byte. The archived statistics were independently recomputed. The training and field generation entry points were adapted for portable paths and reviewed statically. They have not been independently rerun. The historical pipeline that converts all simulated observations into expert features and replays the fitted policies across all evaluation scenarios is still separate. The results describe offline radio simulations.
+

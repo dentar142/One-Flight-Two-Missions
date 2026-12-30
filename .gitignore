@@ -2,3 +2,6 @@ __pycache__/
 .venv/
 recomputed.csv
 .DS_Store
+archive/
+runs/
+example/

@@ -1,6 +1,10 @@
-# Evidence and reproducibility
+# RadioSafe VLN evidence and reproducibility
 
-The accompanying records support checks of reported statistics, example forecasts and a serialized measurement record. The [artifact archive](../artifacts/README.md) contains the training arrays and fitted models. The [model notes](MODEL_NOTES.md) describe the prediction interface and the two sampling protocols.
+RadioSafe VLN evaluates the radio link along predefined candidate branches. The archived experiments measure weak-link exposure, errors in probability forecasts and errors in predicted power. A separate navigation system would supply the candidates in an inspection. The simulation supplies them here.
+
+The [figure guide](../figure_source/README.md) shows how to regenerate Figures 1 and 2. The report and figures express Brier scores in thousandths. The [reference CSV](../repro/results.csv) retains the unscaled values. Test B calls the two map conditions **coarse map** and **updated map** in the report and **no handoff** and **handoff** in the archive.
+
+The accompanying records support checks of the statistics, example forecasts and a serialized measurement record. The [artifact archive](../artifacts/README.md) contains the training arrays and fitted models. The [model notes](MODEL_NOTES.md) describe the prediction interface and the two sampling protocols.
 
 ## Files available for review
 
@@ -8,7 +12,7 @@ The [verification guide](../repro/README.md) explains how to use the offline che
 
 | File | What a reviewer can check |
 | --- | --- |
-| [Archived source](../source/) | Three source modules, 160 training file digests and an optional integrity check for separately supplied files |
+| [Archived source](../source/) | Three source modules, 160 training file digests and an integrity check for the [restored archive](../artifacts/README.md) |
 | `repro/check.py`, `repro/requirements.txt` | Calculation of the statistics in the [reference results](../repro/results.csv) from the saved evidence |
 | `repro/SHA256SUMS` | Integrity of the files in the verification package |
 | `repro/records.npz` | Weak-slot counts, selected-path probability errors and spatial map errors across both evaluation splits |
@@ -40,13 +44,13 @@ The five spatial conditions, in order, retain the original residual field, chang
 
 ## What the reproduction uses
 
-The [main script](../reproduce.py) regenerates synthetic radio observations with the [simulator](../simulator/README.md). All tests keep the recorded observation sequence and the estimates of the fitted spatial experts. The model definitions and tables provide these additional checks.
+The [main script](../reproduce.py) regenerates synthetic radio observations with the [simulator](../simulator/README.md). For the exposure rows, it counts weak slots in [recorded SINR traces](../repro/paired/README.md). For the Brier scores and power errors it runs the archived weights on reconstructed inputs. The script keeps the recorded branch choices and fitted spatial estimates fixed.
 
 | Step | What is recomputed | What remains fixed |
 | --- | --- | --- |
 | [Training inputs](../repro/features/README.md) | Five arrays per field, 512,000 queries, 153,600 spatial labels | Expert means and validation errors on the original cells |
 | [Held-out fields](../repro/fields/README.md) | 192 radio scenes and the reference measurements on both visits | Simulation seeds and recorded indices |
-| [Predictions](../repro/observations/README.md) | 33,600 model input rows | First-trip indices and retained spatial estimates |
+| [Forecast inputs](../repro/observations/README.md) | 33,600 model input rows | Recorded indices on both trips and retained spatial estimates |
 | [Brier scores](../repro/forecast/README.md) | 2,880 first-trip and 1,920 second-trip mean squared errors | Five trained predictors per configuration |
 | [Map inputs](../repro/spatial/README.md) | 191 of 269 columns for 33,600 cells | 78 columns of expert estimates and validation errors |
 | [Map output](../repro/calibration/README.md) | 201,600 updated powers | Five trained models |

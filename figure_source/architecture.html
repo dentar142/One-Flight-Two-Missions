@@ -1,314 +1,120 @@
-<!DOCTYPE html>
-<html lang="en">
-<meta charset="utf-8">
-<title>Radio map reuse and link risk prediction</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>RadioSafe VLN</title>
 <style>
-@page { size: 514.1pt 293.24pt; margin: 0 }
-*{margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-html,body,body>svg{width:514.1pt;height:293.24pt;display:block;background:white}
-svg{font-family:"Roboto Serif",serif;--rust:#995228;--ink:#282b2c;--blue:#34617b}
-text{font-size:8.1px;font-weight:650;fill:#202223;text-anchor:middle}
-.stage text{font-size:10px;font-weight:730}
-.hint{font-size:7.15px;font-weight:455;fill:#2e3334}
-.note{font-size:7.55px;font-weight:575}
-.left{text-anchor:start}
-.rust{fill:var(--rust)}
-.italic{font-style:italic}
-.panel{stroke:var(--ink);stroke-width:1.03;fill:white}
-.spatial{stroke:var(--rust);stroke-width:1.08;fill:white}
-.group{fill:white;stroke:#656b6b;stroke-width:.78;stroke-dasharray:3.7 2.35}
-.band{fill:#edf0ef}
-.warm{fill:#f7ede4}
-.rule{stroke:#abb2b2;stroke-width:.6;fill:none}
-.flow,.transfer{stroke:var(--ink);stroke-width:1.65;fill:none;marker-end:url(#arrow)}
-.transfer{stroke:var(--rust);stroke-width:1.8;marker-end:url(#rust)}
-.return{stroke-dasharray:4.6 3}
-.feedback{stroke-width:2.1}
-.trace{stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round;fill:none}
+@page{size:514.1pt 226pt;margin:0}
+html,body,svg{display:block;width:514.1pt;height:226pt;margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+text{font-family:"Roboto Serif",serif;font-size:8px;fill:#212727;text-anchor:middle;font-variant-numeric:lining-nums tabular-nums}
+.head{font-weight:700;font-size:10px}.title{font-weight:700;font-size:8.65px}
+.small{font-size:7.5px}.bold{font-weight:700}.blue{fill:#234f6b}.copper{fill:#964719}
+.left{text-anchor:start}.right{text-anchor:end}.light{fill:white}
+.rule{stroke:#9ba7aa;stroke-width:.63;fill:none}.dashed{stroke-dasharray:3 2}
+.edge{stroke:#31393b;stroke-width:.95;fill:none}.flow{stroke:#38484e;stroke-width:1.3;fill:none;marker-end:url(#arrow)}
 </style>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 294.32" role="img" aria-labelledby="title description">
-<title id="title">Map calibration, conditional prediction, and branch scoring</title>
-<desc id="description">Six-station measurements update the prior. The predictor combines spatial estimates with the observed history. Each branch score sums eight predicted probabilities. The updated map is available to a later trip.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 514 226" role="img" aria-labelledby="title">
+<title id="title">RadioSafe VLN ranks existing alternatives by the expected time with a weak link. Power readings update the map for repeat visits.</title>
 <defs>
-
- <marker id="arrow" markerWidth="6.2" markerHeight="5.8" refX="6" refY="2.9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6.2 2.9 0 5.8Z" fill="#282b2c"/></marker>
- <marker id="rust" markerWidth="6.8" markerHeight="6.4" refX="6.6" refY="3.2" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L6.8 3.2 0 6.4Z" fill="#995228"/></marker>
- <marker id="small" markerWidth="4.6" markerHeight="4.6" refX="4.4" refY="2.3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L4.6 2.3 0 4.6Z" fill="#424849"/></marker>
- <g id="priorTile"/><g id="meanTile"/><g id="supportTile"/>
- <g id="maskTile"/><g id="proxyTile"/>
- <g id="updateTile" shape-rendering="crispEdges"/>
- <g id="product"><use href="#meanTile"/><use href="#maskTile" x="28"/><use href="#proxyTile" x="56"/></g>
- <g id="branches" fill="white" stroke="#383b3c" stroke-width="1.15">
-  <path d="M0 0H9L18 -7H39M9 0L18 7H39" fill="none"/>
-  <circle r="2.1"/><circle cx="9" r="2.1"/>
-  <circle cx="19" cy="-7" r="2.1"/><circle cx="29" cy="-7" r="2.1"/><circle cx="39" cy="-7" r="2.1"/>
-  <circle cx="19" cy="7" r="2.1"/><circle cx="29" cy="7" r="2.1"/><circle cx="39" cy="7" r="2.1"/>
- </g>
- <g id="tower" fill="none" stroke="#334857" stroke-width=".9">
-  <path d="M0 14H10M1 14L5 1 9 14M2.2 10L6.7 6H3.3L7.8 10Z M5 1V-1M2.6 1V4M7.4 1V4M2.6 2H7.4"/>
-  <path d="M13 14H36" stroke-width=".6"/>
-  <path d="M15 14V7M19 14V3M23 14V10M27 14V6M31 14V2M35 14V5" stroke="#426c83" stroke-width="2.45"/>
- </g>
- <g id="wave">
-  <path class="trace" d="M0 17L6 13 13 15 20 12 25 6 30 8 37 1 42 6 47 4 53.636 8.645"/>
-  <path class="trace" style="stroke:#aa6336" d="M0 6L6 8 13 5 20 10 25 14 30 13 37 19 42 17 47 20 53.636 16.682"/>
- </g>
- <g id="history">
-  <path d="M0 13L5 9 9 11 13 6 18 8 22 3 26 6 30 12 35 10 39 14 43 11 48 16 51 10 55 12 59 5 63 8 67 4V20H0Z" fill="#e5edf1"/>
-  <path class="trace" style="stroke:#35637e" d="M0 13L5 9 9 11 13 6 18 8 22 3 26 6 30 12 35 10 39 14 43 11 48 16 51 10 55 12 59 5 63 8 67 4"/>
-  <g fill="#294e65"><circle cy="13" r="1.5"/><circle cx="13" cy="6" r="1.5"/><circle cx="26" cy="6" r="1.5"/><circle cx="39" cy="14" r="1.5"/><circle cx="51" cy="10" r="1.5"/><circle cx="67" cy="4" r="1.5"/></g>
- </g>
+<marker id="arrow" markerWidth="5" markerHeight="5" orient="auto" refX="4.65" refY="2.5"><path d="M0 0L5 2.5 0 5Z" fill="#38484e"/></marker>
+<pattern id="grid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9V0H9" fill="none" stroke="#dce4e7" stroke-width=".65"/></pattern>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#cdd6d9" stroke-width=".72"/></pattern>
+<g id="prior"/><g id="updated"/><g id="change"/><g id="path"/>
 </defs>
-<g class="stage">
- <path d="M1 1H515V25H1Z" fill="#eceeed"/>
- <path d="M1 25H515M99 1l8 12 -8 12M201 1l8 12 -8 12M405 1l8 12 -8 12" stroke="#393b3c" stroke-width="1.04" fill="none"/>
- <text x="52" y="16.8">Inputs</text>
- <text x="156" y="16.8" style="font-size:9.5px">Map Calibrator</text>
- <text x="306" y="16.8">Risk Predictor</text>
- <text x="462" y="16.8">Service Outputs</text>
-</g>
-<!-- Inputs are passed separately to the residual update. -->
-<g>
- <rect class="group" x="18" y="34" width="76" height="104"/>
- <path class="band" d="M18.5 34.5H93.5V48H18.5ZM18.5 83H93.5V101H18.5Z"/>
- <text x="56" y="44.3">Coarse map (<tspan class="italic">a</tspan><tspan class="italic" dy="1.4">b</tspan>)</text>
- <use href="#priorTile" transform="translate(41.2 51) scale(1.23)"/>
- <path class="rule" d="M18 83H94"/>
- <text x="56" y="90.6" style="font-size:7.15px">Sample record</text>
- <text x="56" y="98.5" style="font-size:7.15px">(780 bytes)</text>
- <use href="#tower" transform="translate(38.9 103) scale(.95)"/>
- <text class="note" x="56" y="125.8">30 locations</text>
- <text class="note" x="56" y="134.4">6 stations</text>
-</g>
-<path class="flow" d="M94 65H110.6"/>
-<path class="flow" d="M94 113H101V77H110.6"/>
-<!-- Calibrated field and support example, not six different station maps. -->
-<g>
- <rect class="spatial" x="111" y="34" width="89" height="104"/>
- <path class="warm" d="M111.6 34.6H199.4V48H111.6Z"/>
- <text class="rust" x="155.5" y="44.3" style="font-size:8.0px;letter-spacing:-.16px">Residual update</text>
- <text class="hint" x="155.5" y="57.4" style="font-size:7.15px;letter-spacing:-.15px">Eq. (1), per station</text>
- <g transform="translate(121.5 59) scale(1.06 .84)">
-  <path fill="#ebd3bc" d="M0 12Q7 10 12 9.6C20 8 21 0 30 1.2S43 8 48 9S56 8 64 2V16Q56 13 49 14.4C40 16 37 8 30 6.6S21 14 12 15Q6 16 0 22Z"/>
-  <path d="M0 20C12 18 14 12.6 24 12.6S39 4.2 50 5.4Q57 6.6 64 9.6" stroke="#646968" stroke-width="1.05" stroke-dasharray="3 2" fill="none"/>
-  <path stroke="#995228" stroke-width=".85" d="M12 12.6V17M30 3.6V12M49 12V5.4"/>
-  <path d="M0 17.4Q6 14 12 12.6C21 11 23 2.4 30 3.6S41 12 49 12S58 11.4 64 9" stroke="#995228" stroke-width="1.4" fill="none"/>
-  <g stroke="#fff" stroke-width=".7" fill="#292b2b"><ellipse cx="12" cy="12.6" rx="1.92" ry="2.42"/><ellipse cx="30" cy="3.6" rx="1.92" ry="2.42"/><ellipse cx="49" cy="12" rx="1.92" ry="2.42"/></g>
- </g>
- <path class="rule" d="M111 79H200M140.5 79V138M171.5 79V138"/>
- <path d="M111.6 108.1H199.4" stroke="#995228" stroke-width=".85"/>
- <use href="#priorTile" transform="translate(117.25 81) scale(.71)"/>
- <use href="#supportTile" transform="translate(147.5 81) scale(.71)"/>
- <use href="#updateTile" transform="translate(177.5 81) scale(.71)"/>
- <text class="hint" x="125.75" y="104.9" style="font-size:7.15px;letter-spacing:-.24px">Prior <tspan class="italic">a</tspan><tspan class="italic" dy="1.4">b</tspan></text>
- <text class="hint" x="156" y="104.9" style="letter-spacing:-.24px;font-size:7.15px">Support</text>
- <text class="hint" x="185.75" y="104.9" style="letter-spacing:-.12px;font-size:7.15px">Update</text>
- <use href="#meanTile" transform="translate(117.25 110.5) scale(.71)"/>
- <use href="#maskTile" transform="translate(147.5 110.5) scale(.71)"/>
- <use href="#proxyTile" transform="translate(177.5 110.5) scale(.71)"/>
- <text class="hint" x="125.75" y="135.1">mean</text>
- <text class="hint" x="156" y="135.1">mask</text>
- <text class="hint" x="186" y="135.1">proxy</text>
-</g>
-<!-- Observed inputs end at t. Candidate identifiers and horizons are separate query parameters. -->
-<g>
- <rect class="group" x="18" y="145" width="182" height="62"/>
- <path class="band" d="M18.5 145.5H199.5V159H18.5Z"/>
- <text x="109" y="155.5">Observations to date</text>
- <path class="rule" d="M18 182H200M88 159V207"/>
- <text class="left note" x="24" y="173">Station powers</text>
- <text class="left note" x="24" y="197.3">SINR history</text>
- <path class="rule" d="M93 170H195M93 195H155" stroke-dasharray="2 2"/>
- <use href="#wave" transform="translate(94 162) scale(1.1 .78)"/>
- <rect x="153" y="159" width="46.5" height="47.5" fill="#f3f5f5"/>
- <use href="#history" transform="translate(93 188) scale(.895 .79)"/>
- <path d="M153 159V205.5" stroke="#995228" stroke-width="1.2"/>
- <text x="149" y="189" class="hint rust italic">t</text>
- <g class="future" style="opacity:.81">
-  <text class="hint" x="176" y="181">masked</text>
-  <text class="hint" x="176" y="189.5">future</text>
- </g>
- <rect class="group" x="18" y="213" width="182" height="31"/>
- <text class="left" x="25" y="225.5">Route query</text>
- <text class="left hint" x="25" y="237">candidate <tspan class="italic">r</tspan>, horizon <tspan class="italic">h</tspan></text>
- <g transform="translate(116 228.5)">
-  <use href="#branches"/>
-  <path class="trace" d="M41 -7H74M41 7H74" stroke-dasharray="2 2.3"/>
-  <circle r="2.1" cx="74" cy="-7" fill="#383b3c"/><circle r="2.1" cx="74" cy="7" fill="#383b3c"/>
- </g>
-</g>
-<!-- Predictor inputs and prediction path -->
-<rect class="group" x="211" y="53" width="193" height="191"/>
-<g>
- <rect class="panel" x="216" y="59" width="80" height="79"/>
- <path class="band" d="M216.6 59.6H295.4V74H216.6Z"/>
- <text x="256" y="70">Map features</text>
- <text class="hint" x="256" y="85.75">power, uncertainty</text>
- <use href="#meanTile" transform="translate(224.5 90.5) scale(1.09)"/>
- <use href="#proxyTile" transform="translate(261.5 90.5) scale(1.09)"/>
- <g id="encodedMap"/>
- <rect class="panel" x="216" y="145" width="80" height="62"/>
- <path class="band" d="M216.6 145.6H295.4V159H216.6Z"/>
- <text x="256" y="155.5" style="font-size:7.6px">Context</text>
- <text class="hint" x="256" y="169">history, position,</text>
- <text class="hint" x="256" y="177.5">and lead time</text>
- <use href="#wave" transform="translate(221 182) scale(.76 .50)" style="stroke-width:2"/>
- <use href="#history" transform="translate(221 194) scale(.61 .46)"/>
- <path d="M265 182L274 189V196L265 203M265 190L274 192M265 197L274 194" fill="none" stroke="#606b68" stroke-width="1"/>
- <g id="encodedState"/>
- <g id="querySlots"/>
- <path stroke="#282b2c" stroke-width="1.35" fill="none" d="M292 221.5H297L304 228.5 297 235.5H292"/>
-</g>
-<g>
- <rect class="panel" x="311" y="59" width="87" height="111"/>
- <path class="band" d="M311.6 59.6H397.4V74H311.6Z"/>
- <text x="354.5" y="70">Predictor inputs</text>
- <g id="jointFeatures"/>
- <path d="M343 100H347L359 130 347 160H343" stroke="#35393a" stroke-width="1.35" fill="none" stroke-linejoin="round"/>
- <path d="M359 130H368" stroke="#35393a" stroke-width="1.35" marker-end="url(#small)"/>
- <circle cx="359" cy="130" r="2" fill="#35393a"/>
- <text class="hint rust" x="354.5" y="85.8">12 spatial features</text>
- <text class="hint" x="375" y="154.2">24 context</text>
- <text class="hint" x="375" y="163.1">features</text>
- <rect class="panel" x="311" y="181" width="87" height="58"/>
- <path class="band" d="M311.6 181.6H397.4V195H311.6Z"/>
- <text x="354.5" y="191.5">Weak-link risk</text>
- <text class="hint" x="336.4" y="203.6">Pr(SINR &lt; <tspan class="italic">τ</tspan>)</text>
- <text class="hint" x="336.4" y="212.3">Eq. (2)</text>
- <g transform="translate(361 197.4)">
-  <path d="M0 15.5C5.5 15.5 8.3 13.4 11.5 7.7V15.5Z" fill="#95b7c9"/>
-  <path d="M0 15.5H33" stroke="#60696c" stroke-width=".67"/>
-  <path d="M0 15.5C5.5 15.5 8.3 13.4 11.5 7.7C13 5.028 14.25 2 16.5 2S20 5.028 21.5 7.7C24.7 13.4 27.5 15.5 33 15.5" stroke="#34617b" stroke-width="1.2" fill="none"/>
-  <path d="M11.5 1V15.6" stroke="#995228" stroke-width="1.02" stroke-dasharray="2 1"/>
-  <text class="note italic rust" x="7.1" y="7">τ</text>
- </g>
- <path class="rule" d="M311 215.4H398"/>
- <text class="hint" x="354.5" y="223.65">Risk by slot</text>
- <g id="predictionSlots"/>
-</g>
-<!-- Online products -->
-<g>
- <rect class="spatial" x="416" y="52" width="91" height="55"/>
- <path class="warm" d="M416.6 52.6H506.4V67H416.6Z"/>
- <g transform="translate(423 55) scale(.85)" stroke="#88451e" stroke-linejoin="round" stroke-width=".83">
-  <path d="M0 1.6L4 0 8 1.6 12 0V9.2L8 10.8 4 9.2 0 10.8Z" fill="#fff"/>
-  <path d="M4 0V9.2L8 10.8V1.6Z" fill="#efd0b8"/>
-  <path d="M.8 7.4L3.1 5 6.5 6 11 2.7" stroke="#416a80" stroke-width=".85" fill="none"/>
- </g>
- <text x="468" y="63.1" class="rust">Reusable map</text>
- <text class="hint" x="461.5" y="77.4">mean, mask, and proxy</text>
- <use href="#product" transform="translate(425.5 81.5) scale(.9)"/>
- <rect class="group" x="411" y="113" width="101" height="136"/>
- <rect class="panel" x="416" y="118" width="91" height="83"/>
- <path class="band" d="M416.6 118.6H506.4V132.5H416.6Z"/>
- <text x="461.5" y="128.8">Branch scores</text>
- <text x="461.5" y="143.5" class="note">Expected weak slots</text>
- <text x="428" y="163.2" class="hint"><tspan class="italic">r</tspan>=0</text>
- <text x="428" y="171.3" class="hint"><tspan class="italic">r</tspan>=1</text>
- <g id="scores"/>
- <text x="490" y="187.2" style="font-size:7.2px">VALUE_A</text>
- <text class="rust" x="490" y="194.8" style="font-size:7.2px">VALUE_B</text>
- <path d="M461.5 173.25V180.4" class="flow" style="stroke-width:1.15;marker-end:url(#small)"/>
- <text class="hint" x="461.5" y="154">per 8-slot branch</text>
- <rect class="panel" x="416" y="212" width="91" height="32"/>
- <text x="461.5" y="222.4">Lower risk</text>
- <g transform="translate(443.5 233.7) scale(.91 .8)">
-  <use href="#branches" opacity=".58"/>
-  <path fill="none" stroke="#995228" stroke-width="1.75" d="M0 0H9L18 7H39"/>
-  <g fill="#995228"><circle r="2.35"/><circle cx="9" r="2.35"/><circle cx="19" cy="7" r="2.35"/><circle cx="29" cy="7" r="2.35"/><circle cx="39" cy="7" r="2.35"/></g>
- </g>
-</g>
-<!-- Solid calibrated-map transfer and the next mission's direct prior -->
-<path class="transfer" d="M205.8 119V34H461.5V51.6"/>
-<path class="transfer" d="M200 119H215.6"/>
-<circle cx="205.8" cy="119" r="2.15" fill="#995228"/>
-<path class="transfer return" d="M416 70H408V44H392" style="marker-end:none"/>
-<text class="rust note" x="332" y="47">Map for the next flight</text>
-<path class="transfer return" d="M273 44H256V58.6"/>
-<!-- Data paths -->
-<path d="M211 167V174M211 191V198M211 224V233M404 185V193M411 185V193M461.5 247V251" stroke="white" stroke-width="3" fill="none"/>
-<path class="flow" d="M200 170.5H215.6"/>
-<path class="flow" d="M200 195H215.6"/>
-<path class="flow" d="M296 100H310.6"/>
-<path class="flow" d="M296 160H310.6"/>
-<path class="flow" d="M354.5 170V180.6"/>
-<path class="flow" d="M200 228.5H222.6"/>
-<path class="flow" d="M304 228.5H310.6"/>
-<path class="flow" d="M398 189H415.6"/>
-<path class="flow" d="M461.5 201V211.6"/>
-<!-- Executed observations only -->
-<path class="transfer feedback" d="M461.5 244V258H316"/>
-<text x="254.5" y="261" class="rust">Measurements on route</text>
-<path class="transfer feedback" d="M193 258H8.5V113H17.6"/>
-<path class="transfer feedback" d="M8.5 195H17.6"/>
-<circle cx="8.5" cy="195" r="2.4" fill="#995228"/>
-<!-- Offline replay annotation, disconnected from online decision paths. -->
-<rect x="6" y="269.5" width="504" height="18.8" class="group" style="fill:#f5f6f5"/>
-<g id="offline">
- <text x="69" y="281.6" style="font-size:7.7px">Offline replay / evaluation</text>
- <path stroke="#858e90" stroke-width=".7" d="M132 273V284.8M214 273V284.8M281 273V284.8"/>
- <text x="173" y="281.6" class="note" style="font-weight:495">42-slot exposure</text>
- <text x="247.5" y="281.6" class="note" style="font-weight:495">5-s Brier score</text>
- <text x="328" y="281.6" class="note" style="font-weight:495">Map error at 35 cells</text>
- <rect x="375" y="271.9" width="131.5" height="14" fill="#fff" stroke="#43494a" stroke-width=".77"/>
- <g transform="translate(385 274.1)" stroke="#353b3c" stroke-width=".96">
-  <path d="M1.5 4V2.65a2.35 2.35 0 0 1 4.7 0V4" fill="none"/>
-  <rect x=".2" y="4" width="7.3" height="5.5" rx=".6" fill="#edf0ef"/>
-  <path d="M3.85 6V8" stroke-linecap="round"/>
- </g>
- <text x="446.5" y="281.55" style="font-size:7.18px">Fixed predictor in replay</text>
-</g>
-<rect x="1" y="1" width="514" height="292.32" stroke="#232526" fill="none" stroke-width="1.65"/>
+<path d="M0 0H514V23H0Z" fill="#eceeed"/>
+<path d="M157 0L165 11.5 157 23M341 0L349 11.5 341 23M0 23H514" class="edge"/>
+<text x="80" y="15.6" class="head">Candidate routes</text>
+<text x="254" y="15.6" class="head">Link forecast</text>
+<text x="430" y="15.6" class="head">Branch ranking</text>
+<path class="rule" d="M157 23V137M341 23V137"/>
+<text x="78" y="36.4" class="title">Same inspection point</text>
+<rect x="10" y="42" width="137" height="42" fill="#f7f9fa"/><rect x="10" y="42" width="137" height="42" fill="url(#grid)"/>
+<path d="M13 63H32M119 63H139" stroke="#444e51" stroke-width="2.2" fill="none"/>
+<path d="M32 63L49 49H100L119 63" stroke="#285876" stroke-width="2.15" fill="none"/>
+<path d="M32 63L49 77H100L119 63" stroke="#994914" stroke-width="2.15" fill="none"/>
+<g id="waypoints"/>
+<g fill="#fff" stroke="#394a51" stroke-width="1.55"><circle cx="32" cy="63" r="3.6"/><circle cx="119" cy="63" r="3.6"/></g>
+<circle cx="139" cy="63" r="4.6" fill="#303d43"/><circle cx="139" cy="63" r="1.9" fill="white"/>
+<text x="37" y="51" class="bold blue">P</text><text x="37" y="81" class="bold copper">Q</text>
+<text x="75" y="65.5" class="small">Route options</text>
+<text x="78.5" y="97" class="title">Readings so far</text>
+<rect x="10" y="103" width="137" height="25" fill="#f6f8f9"/>
+<rect x="103" y="103" width="44" height="25" fill="url(#hatch)"/>
+<path d="M11 122L19 117 28 119 35 112 41 114 49 107 57 109 63 117 70 113 80 121 88 119 95 112 103 115V128H11Z" fill="#d5e4eb"/>
+<path d="M11 122L19 117 28 119 35 112 41 114 49 107 57 109 63 117 70 113 80 121 88 119 95 112 103 115" stroke="#285876" fill="none" stroke-width="1.55"/>
+<path d="M103 102V129" stroke="#994914" stroke-width="1.3"/>
+<text x="101" y="110" class="small right copper bold" style="font-style:italic">t</text>
+<text x="125" y="118" class="small">Masked</text>
+<g fill="#fff"><rect x="155" y="57" width="4" height="12"/><rect x="155" y="109" width="4" height="12"/></g>
+<path d="M149 63H165" class="flow"/><path d="M149 115H165" class="flow"/>
+<text x="251" y="36.4" class="title">Probability of a weak link</text>
+<text x="251" y="48.6" class="small">Map and readings through time <tspan font-style="italic">t</tspan></text>
+<rect x="192" y="58" width="129" height="52" fill="#f7f9fa"/>
+<path d="M192 58H321M192 84H321" class="rule dashed"/>
+<path d="M192 57V110H323" class="rule"/>
+<text x="187" y="60.8" class="small right">1</text><text x="187" y="86.8" class="small right">0.5</text><text x="187" y="112.8" class="small right">0</text>
+<g id="risks"/>
+<text x="255.5" y="124.8" class="small">Time ahead</text>
+<path d="M281 122H318" class="flow"/>
+<path d="M341 71V84" stroke="white" stroke-width="4"/><path d="M328 77H351" class="flow"/>
+<text x="428" y="36.4" class="title">Expected weak slots</text>
+<text x="428" y="48.6" class="small">Sum over each branch</text>
+<text x="362" y="67" class="bold blue">P</text><text x="362" y="86" class="bold copper">Q</text>
+<g id="rank"/>
+<rect x="354" y="99" width="147" height="29" fill="#f8eee6" stroke="#ab683e" stroke-width=".75"/>
+<path d="M364 113L368 117 376 108" stroke="#954618" fill="none" stroke-width="2"/>
+<text x="434" y="116.6" class="title copper">Q has lower risk</text>
+<rect x=".6" y="137" width="512.8" height="88.4" fill="#f7f6f3"/>
+<path class="edge" d="M0 137H514"/>
+<text x="12" y="151.5" class="title left copper">Map reuse on a later visit</text>
+<path class="rule" d="M140 149H241M267 149H501"/>
+<rect x="11" y="162" width="49" height="49" fill="#e3eaed"/>
+<use href="#path" transform="translate(11 162)"/>
+<rect x="11" y="162" width="49" height="49" class="rule"/>
+<text x="67" y="174" class="left bold">Log readings</text>
+<text x="67" y="187" class="left small">Location and</text><text x="67" y="198" class="left small">station powers</text>
+<path d="M129 186H144" class="flow"/>
+<use href="#prior" transform="translate(151 162)"/>
+<text x="175.5" y="219.5" class="small">Coarse map</text>
+<path d="M208 186H218M213 181V191" stroke="#3d494d" stroke-width="1.5"/>
+<use href="#change" transform="translate(226 162)"/>
+<text x="250.5" y="219.5" class="small">Correction</text>
+<path d="M282 186H301" class="flow"/>
+<use href="#updated" transform="translate(308 162)"/>
+<text x="332.5" y="219.5" class="small">Updated map</text>
+<text x="371" y="174" class="left bold">Update the prior</text>
+<text x="371" y="187" class="left small">Retain the sampling mask</text>
+<text x="371" y="198" class="left small">and uncertainty estimates</text>
+<path d="M332 160V154H254V131" stroke="#38484e" fill="none" stroke-width="1.3" marker-end="url(#arrow)"/>
+<rect x=".6" y=".6" width="512.8" height="224.8" fill="none" stroke="#283135" stroke-width="1.2"/>
 </svg>
 <script>
-const gray=['#eff1f0','#d7dbd9','#b9bfbd','#929997','#69716e','#454c4b','#262a2b'];
-const ochre=['#faf2e9','#f3dfcb','#e8c19e','#d89e70','#c57d4b','#a45b2f','#7e411f'];
-const blue=['#edf2f4','#cfdee6','#a8c3d1','#819faf','#587e94','#376481','#25495e'];
-function add(id,kind,attrs){
- const node=document.createElementNS('http://www.w3.org/2000/svg',kind);
- for(const key in attrs)node.setAttribute(key,attrs[key]);
- document.getElementById(id).appendChild(node);
-}
-function box(id,x,y,width,height,fill){add(id,'rect',{x,y,width,height,fill})}
-function grid(id,x,y,W,H,rows,palette,gap=.65){
- const a=W/rows[0].length,b=H/rows.length;
- rows.forEach((row,j)=>[...row].forEach((v,i)=>box(id,x+a*i,y+b*j,a-gap,b-gap,palette[+v])));
-}
-// Schematic uncertainty glyph. The other tiles use the archived example.
-grid('proxyTile',0,0,24.55,24.55,['2024','3232','2220','0222','2202','4323'],gray,.55);
 const ex=EXAMPLE_JSON;
-const mapColors=['#213e60','#2b5574','#487798','#6c9db1','#a2c4ca','#d1ddd5','#f2e7ce','#efcc92','#e7a967','#d48145','#b9592c','#8b371e'];
-const powerColor=v=>mapColors[Math.max(0,Math.min(11,Math.floor((v+88)*.74)))];
-ex.prior.forEach((v,k)=>{
- const x=(k%32)*.75, y=Math.floor(k/32)*.75, m=ex.mean[k], u=m-v;
- box('priorTile',x,y,.84,.84,powerColor(v)); box('meanTile',x,y,.84,.84,powerColor(m));
- box('updateTile',x,y,.84,.84,(u<0?blue:ochre)[Math.min(6,Math.round(Math.abs(u)*1.50))]);
-});
-for (let id of ['supportTile','maskTile']){
- box(id,0,0,24,24,'#dce6ea');
- for(let n=1;n<8;n++){
-   box(id,0,n*3,24,.18,'#b5c5cd'); box(id,n*3,0,.18,24,'#b5c5cd');
- }
- for (let k of ex.support) {
-   let cx=k%32*.75+.375,cy=Math.floor(k/32)*.75+.375;
-   if(id==='supportTile')add(id,'circle',{cx,cy,r:.72,fill:'#9d4d22'});
-   else box(id,cx-.38,cy-.38,.83,.83,'#223e58');
- }
+const blue='#285876',cu='#994914';
+function add(id,tag,attrs){
+ const a=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const k in attrs)a.setAttribute(k,attrs[k]);document.getElementById(id).appendChild(a);return a;
 }
-// Schematic feature strips and two candidate branches
-grid('encodedMap',226,123,61,10,['235143'],ochre,1);
-grid('encodedState',279,181,11,23,[...'423154'],blue,.75);
-grid('jointFeatures',317,94.5,24,12,['235143'],ochre,.7);
-grid('jointFeatures',317,154.5,24,12,['423154'],blue,.7);
-grid('jointFeatures',370.2,124.5,24,12,['344152'],gray,.7);
-const profiles=ex.probabilities;
-profiles.forEach((row,j)=>{
- grid('querySlots',225,218+14*j,64,8,[j?'33333333':'11111111'],gray,1);
- const values=row.map(v=>Math.ceil(v*6)).join('');
- grid('predictionSlots',320,226.3+j*5.1,70,5.1,[values],blue,.8);
- grid('scores',438,157.5+j*8.1,64,7.15,[values],j?['#fcf4ee','#efd0b7','#dfae88','#cb8655','#ad6134','#9b4f27','#793a1a']:blue,.9);
- box('scores',422,182+7*j,55,5,'#e5eae9');
- box('scores',422,182+7*j,55*row.reduce((s,v)=>s+v,0)/row.length,5,j?'#995228':'#454c4b');
+function rect(id,x,y,width,height,fill){add(id,'rect',{x,y,width,height,fill})}
+function dot(id,cx,cy,r,fill,stroke,w=1){add(id,'circle',{cx,cy,r,fill,stroke,'stroke-width':w})}
+for(let j=0;j<2;j++){
+ let c=j?cu:blue;
+ for(let k=0;k<4;k++)dot('waypoints',49+k*17,j?77:49,2.45,'#fff',c,1.35);
+ const probs=ex.probabilities[j],line=probs.map((p,i)=>[195+i*17.5,110-p*52]);
+ add('risks','polyline',{points:line.map(p=>p.join(',')).join(' '),fill:'none',stroke:c,'stroke-width':1.55,'stroke-dasharray':j?'4 2':'none'});
+ for(const [x,y] of line) if(j)rect('risks',x-1.82,y-1.82,3.64,3.64,c);else dot('risks',x,y,2.3,'#fff',c,1.2);
+ let yy=63.5+19*j;
+ rect('rank',371,yy-5.5,121,11,'#e5e9ea');
+ rect('rank',371,yy-5.5,121*probs.reduce((a,b)=>a+b,0)/probs.length,11,c);
+}
+const pal=['#213e60','#2b5574','#487798','#6c9db1','#a2c4ca','#d1ddd5','#f2e7ce','#efcc92','#e7a967','#d48145','#b9592c','#8b371e'];
+const heat=v=>pal[Math.max(0,Math.min(11,Math.floor((v+88)*.74)))];
+const corr=['#25495e','#376481','#587e94','#819faf','#a8c3d1','#cfdee6','#f1f1eb','#f3dfcb','#e8c19e','#d89e70','#c57d4b','#a45b2f','#7e411f'];
+function loc(i){return [(i%32)*49/32,Math.floor(i/32)*49/32]}
+ex.prior.forEach((v,k)=>{
+ const [x,y]=loc(k),m=ex.mean[k];
+ rect('prior',x,y,1.59,1.59,heat(v));rect('updated',x,y,1.59,1.59,heat(m));
+ rect('change',x,y,1.59,1.59,corr[Math.max(0,Math.min(12,6+Math.round((m-v)*2)))]);
 });
-</script>
-</html>
+for(let i=1;i<8;i++){
+ rect('path',i*49/8,0,.36,49,'#abbec9');rect('path',0,i*49/8,49,.36,'#abbec9');
+}
+for(let k of ex.support){const [x,y]=loc(k);dot('path',x+.75,y+.75,1.1,cu,'#fcf2e7',.43)}
+</script></html>

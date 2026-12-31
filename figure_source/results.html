@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Paired service outcomes</title>
+<title>RadioSafe VLN | Paired replay results</title>
 <style>
 @page { size: 516pt 155.56pt; margin: 0 }
 html,body,svg { margin:0; display:block; width:516pt; height:155.56pt }
@@ -60,14 +60,14 @@ box(1,138.5,514,16,'#f5f5f5');
 line(1,138.5,515,138.5,rule,.65);
 box(0,0,516,18.5,'#ecedec');
 label(107,12.8,'(a) Weak-link exposure (Tests A & B)','title');
-label(285.5,12.8,'(b) Spatial map error (Test C)','title');
+label(285.5,12.8,'(b) Power error (Test C)','title');
 label(436.5,12.8,'(c) 5-s Brier score (Test A)','title');
 line(0,18.5,516,18.5,frame,1);
 key(11,30,'Reference',gray);
 key(70,30,'System',ink,true);
 key(117,30,'Fixed GP',gray,false,'diamond');
 line(168,23,168,32,rule,.65);
-label(190.5,30,'↓ better','',gray);
+label(190.5,30,'%','group',gray);
 function mapKey(x,s,c,solid) {
   mark(x,27.5,c,solid,'circle',2.05);
   mark(x+6.4,27.5,c,solid,'square',1.9);
@@ -86,7 +86,7 @@ function barKey(x,title,fill,outline) {
 barKey(361,'Default',neutral,'#808b8b');
 barKey(405,'Risk-based',bar,steel);
 line(462,23,462,32,rule,.65);
-label(486,30,'↓ better','small',gray);
+label(486,30,'×10⁻³','title',gray);
 function group(x,X,s,c=ink,bg='#ecf0ef') {
   box(x,36,X-x,13,bg);
   label((x+X)/2,45.3,s,'group',c);
@@ -109,16 +109,17 @@ function axes(x,X,div,ys,ticks,prec) {
     for(const [a,b] of cuts){line(start,y,a,y,grid,.55);start=b;}
     line(start,y,X,y,grid,.55);
     line(x-2.4,y,x,y,gray,.65);
-    label(x-4.1,y+2.45,v.toFixed(prec),'axis');
+    const scaleFactor=x===28 ? 100 : x===382 ? 1000 : 1;
+    label(x-4.1,y+2.45,(v*scaleFactor).toFixed(prec),'axis');
   }
   line(x,topY,x,base,gray,.65);
   line(x,base,X,base,gray,.75);
   line(div,36,div,49,rule,.6);
   line(div,50,div,base,rule,.58,'2.5 2.5');
 }
-axes(28,208,118,exposureY,[.865,.880,.895,.910],3);
+axes(28,208,118,exposureY,[.865,.880,.895,.910],1);
 axes(234,352,293,mapY,[2.5,3,3.5,4,4.5],1);
-axes(382,510,446,scoreY,[0,.025,.050,.075,.100],3);
+axes(382,510,446,scoreY,[0,.025,.050,.075,.100],0);
 // Slopes and independent fixed GP anchors
 for (let i=0;i<2;i++) {
   const a=online[i], b=handoff[i], x=50.5+45*i, X=x+90;
@@ -151,9 +152,9 @@ for(let i=0;i<2;i++) {
     mark(x,b,rust,true,shape,2.85);
     box(x-10.1,a-11.6,20.2,7.0,paper);
     box(x-10.1,b+4.1,20.2,7.2,paper);
-    label(x,a-5.65,prior.toFixed(3),'small',ink);
-    label(x,b+10.2,calibrated.toFixed(3),'small',rust);
-    label(x,149.4,'−'+drop.toFixed(3),'change',rust);
+    label(x,a-5.65,prior.toFixed(2),'small',ink);
+    label(x,b+10.2,calibrated.toFixed(2),'small',rust);
+    label(x,149.4,'−'+drop.toFixed(2),'change',rust);
     label(x,134,k?'RMSE':'MAE','split');
   });
 }
@@ -163,10 +164,10 @@ for(let i=0;i<2;i++) {
   for(let j=0;j<2;j++) {
     const q=brier[i][j],cx=x+(j?15:-15),y=scoreY(q);
     box(cx-10.8,y+.3,21.6,base-y-.6,j?bar:neutral,j?steel:'#808b8b',.6);
-    box(cx-13.7,y-8.95,27.4,7.2,paper);
-    label(cx,y-3.0,q.toFixed(5),'small',j?steel:ink);
+    box(cx-11,y-8.95,22,7.2,paper);
+    label(cx,y-3.0,(q*1000).toFixed(2),'small',j?steel:ink);
   }
-  label(x,149.4,'+'+brier[i][2].toFixed(5),'change',steel);
+  label(x,149.4,'+'+(brier[i][2]*1000).toFixed(2),'change',steel);
 }
 label(446,134,'Δ vs. default','split');
 for(let x of [118,293,446])line(x,141.3,x,152,rule,.62);
